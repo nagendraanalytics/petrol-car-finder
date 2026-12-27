@@ -197,7 +197,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,open:null}))}c
 const gen=c=>'img/'+c.b.toLowerCase().replace(/ /g,'-')+'.webp';
 const shot=(c,w,lazy)=>`<img src="${c.ph?`https://thumb.wikimedia.org/wikipedia/commons/thumb/${c.ph[0]}/${w}px-${c.ph[0].slice(5)}`:gen(c)}" data-g="${gen(c)}" width="${w}" height="${Math.round(w*5/8)}"${lazy?' loading="lazy"':''} decoding="async" alt="${c.ph?esc(c.n):'Generic '+esc(c.b)+' drawing'}">`;
 const lic=l=>l==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':'https://creativecommons.org/licenses/'+l.slice(3).toLowerCase().replace(/ /g,'/')+'/';
-const pnote=c=>!c.ph?'Generic drawing':/^Older/.test(c.ph[4])?'Older version pictured':'';
+const pnote=c=>!c.ph?'Generic drawing':/^Older/.test(c.ph[4])?'Older version pictured':/^(Shown|South)/.test(c.ph[4])?'Similar version pictured':'';
 const credit=c=>c.ph?`Photo: <a href="https://commons.wikimedia.org/wiki/File:${c.ph[0].slice(5)}" target="_blank" rel="noopener">${esc(c.ph[2])}</a>, <a href="${lic(c.ph[3])}" target="_blank" rel="noopener">${c.ph[3]}</a>, cropped to fit.`:'';
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!m.dataset.g)return;if(m.src.includes('/960px-')){m.src=m.src.replace('/960px-','/500px-');return}{const f=m.closest('.big');if(f)f.querySelector('figcaption').textContent='The photo did not load. This is a generic drawing, not its real shape.';m.src=m.dataset.g;m.alt='Generic drawing. The photo did not load';delete m.dataset.g}},true);
 function list(){
