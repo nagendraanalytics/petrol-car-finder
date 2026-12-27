@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Petrol car finder</title>
-<meta name="claude:search" content="A working prototype of a car finder app for petrol cars sold in India under 30 lakh rupees. Set a budget, gearbox, seats and must-have cabin features, weigh five priorities with sliders, and the ranked list updates live. Each car opens to a drawn top view of its cabin, with features, boot space, crash stars and body shell result. Up to three cars can be compared side by side. It also works out monthly fuel cost, 5-year maintenance, insurance and a 5-year total and shows which version of each car was crash tested. Teal and white, phone first.">
+<meta name="claude:search" content="A working prototype of a car finder app for petrol cars sold in India under 30 lakh rupees. Set a budget, gearbox, seats and must-have cabin features, weigh five priorities with sliders, and the ranked list updates live. Each car opens to a drawn top view of its cabin, with features, boot space, crash stars and body shell result. Up to three cars can be compared side by side. It also works out monthly fuel cost, 5-year maintenance, insurance, Karnataka on-road price and a 5-year total and shows which version of each car was crash tested. Teal and white, phone first.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -39,7 +39,7 @@ fieldset{border:0;margin:0;padding:0}
 <header>
 <h1>Petrol car finder</h1>
 <div class="top">
-<div><label for="budget">Budget up to</label><output id="budgetOut" for="budget"></output><input id="budget" type="range" min="4" max="30" step="0.5"></div>
+<div><label for="budget" id="budgetL">Budget up to</label><output id="budgetOut" for="budget"></output><input id="budget" type="range" min="4" max="30" step="0.5"></div>
 <fieldset><legend>Gearbox</legend><div class="seg" id="gear"><button type="button" data-g="any">Any</button><button type="button" data-g="man">Manual</button><button type="button" data-g="auto">Automatic</button></div></fieldset>
 </div>
 </header>
@@ -69,7 +69,9 @@ summary small{font-weight:500}
 <div class="two"><label for="kmm">Km a month<input id="kmm" type="number" inputmode="numeric" min="0" max="20000" step="50"></label>
 <label for="ppl">Petrol, ₹ a litre<input id="ppl" type="number" inputmode="decimal" min="1" max="500" step="0.01"></label>
 <label class="full" for="city">Use a city price<select id="city"><option value="">My own price</option><option value="111.68">Bengaluru, ₹111.68</option><option value="102.12">Delhi, ₹102.12</option><option value="111.21">Mumbai, ₹111.21</option><option value="107.76">Chennai, ₹107.76</option></select></label></div>
-<div class="two"><label class="full" for="cover">Insurance cover<select id="cover"><option value="zero">Comprehensive with zero depreciation</option><option value="comp">Comprehensive</option><option value="tp">Third-party only (legal minimum)</option></select></label></div>
+<div class="two"><label class="full" for="cover">Insurance cover<select id="cover"><option value="zero">Comprehensive with zero depreciation</option><option value="comp">Comprehensive</option><option value="tp">Third-party only (legal minimum)</option></select></label>
+<label class="full" for="reg">Register the car in<select id="reg"><option value="ka">Karnataka</option><option value="none">Leave out road tax</option></select></label>
+<label class="full" for="basis">My budget is for<select id="basis"><option value="ex">Ex-showroom price</option><option value="road">On-road price</option></select></label></div>
 <p style="padding-bottom:14px"><small>City prices from late December 2026. Km a month also sets how many services and tyres you need.</small></p></details>
 <details id="dIn"><summary>Must have inside <small id="inCount"></small></summary><div class="chips" id="feats"></div></details>
 <details id="dMore"><summary>Body, seats and safety <small id="moreCount"></small></summary>
@@ -112,7 +114,8 @@ footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p
 <p>Prices are ex-showroom, December 2026. Mileage is an estimate: the claimed figure cut by about a third, to match real driving. Fuel cost uses that estimate. Figures marked rough come from listing sites or a sister car with the same engine.</p>
 <p>Crash status was checked against lists of every Bharat NCAP and Global NCAP result, read in November 2026. Results for older versions are shown but never scored.</p>
 <p>Maintenance is an estimate: scheduled service, tyres, one battery and front brake pads. Service costs are grouped by brand and engine from published figures, and tyre prices are mid-range for the wheel size. Ask a dealer for a quote before you buy.</p>
-<p>Insurance uses the government's third-party rates and the standard own damage rate for big cities, with a typical 50% insurer discount and no claims. The 5-year total starts from the ex-showroom price and leaves out road tax and registration.</p>
+<p>Insurance uses the government's third-party rates and the standard own damage rate for big cities, with a typical 50% insurer discount and no claims. </p>
+<p>On-road price uses Karnataka's lifetime tax rates for petrol cars, checked in December 2026, and an estimated first insurance bill. It is not a dealer quote.</p>
 <p>Points for inside the car count listed features. They don't measure material quality, noise or seat comfort.</p>
 <p>Prices, trims and features: <a href="https://variantwise.com">Data: VariantWise (variantwise.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Crash results: Bharat NCAP and Global NCAP. Body shell: Global NCAP, as reported by Autocar India.</p>
 </footer>
@@ -150,7 +153,7 @@ const [CAR,ENG,TRIM,GEAR,PRICE,MASK,SCR,SPK,SUN,AIR,KM,CLAIM,ADAS,ROUGH,WHEEL,MG
 const PARTS=[['safe','Safety'],['run','Running cost'],['price','Price'],['perf','Power'],['in','Inside']];
 const PRE={Balanced:[30,25,20,10,15],Family:[40,15,15,5,25],City:[25,35,30,5,5],Driver:[20,10,10,45,15]};
 const F=D.feat,GN={'Torque converter':'Automatic (torque converter)',AMT:'Automatic (AMT)',CVT:'Automatic (CVT)',DCT:'Automatic (DCT)',iMT:'Clutchless manual (iMT)',Manual:'Manual'};
-const base=()=>({budget:15,gear:'any',w:[...PRE.Balanced],must:0,body:'',seats:0,stars:0,q:'',cur:0,kmm:1000,ppl:111.68,sort:'score',cover:'zero',cmp:[],open:null});
+const base=()=>({budget:15,gear:'any',w:[...PRE.Balanced],must:0,body:'',seats:0,stars:0,q:'',cur:0,kmm:1000,ppl:111.68,sort:'score',cover:'zero',reg:'ka',basis:'ex',cmp:[],open:null});
 let S=base();
 const KEY='petrol-finder-1',okState=o=>o&&typeof o==='object'&&Array.isArray(o.w)&&o.w.length===5;
 const cl=x=>Math.max(0,Math.min(100,x)),bits=m=>{let n=0;while(m){n+=m&1;m>>=1}return n};
@@ -163,7 +166,7 @@ function parts(v){const c=D.cars[v[CAR]],e=D.eng[v[ENG]];return[
  bits(v[MASK])/F.length*100]}
 D.vars.forEach(v=>v.p=parts(v));
 function score(v){const t=S.w.reduce((a,b)=>a+b,0);if(!t||v.p[0]==null||v.p[1]==null)return null;return v.p.reduce((a,x,i)=>a+x*S.w[i],0)/t}
-function fits(v){const c=D.cars[v[CAR]];return v[PRICE]<=S.budget&&(S.gear==='any'||auto(v[GEAR])===(S.gear==='auto'))&&(v[MASK]&S.must)===S.must&&(!S.body||c.b===S.body)&&c.s>=S.seats&&(!S.stars||(c.st||0)>=S.stars)&&(!S.cur||c.cs===0)&&(!S.q||c.n.toLowerCase().includes(S.q.toLowerCase().trim()))}
+function fits(v){const c=D.cars[v[CAR]];return(S.basis==='road'?onroad(v)/1e5:v[PRICE])<=S.budget&&(S.gear==='any'||auto(v[GEAR])===(S.gear==='auto'))&&(v[MASK]&S.must)===S.must&&(!S.body||c.b===S.body)&&c.s>=S.seats&&(!S.stars||(c.st||0)>=S.stars)&&(!S.cur||c.cs===0)&&(!S.q||c.n.toLowerCase().includes(S.q.toLowerCase().trim()))}
 function pick(){const m=new Map;D.vars.forEach((v,i)=>{if(!fits(v))return;const s=score(v),o=m.get(v[CAR]);const k=S.sort==='price'?-v[PRICE]:S.sort==='fuel'?(v[KM]||0)*1000-v[PRICE]:S.sort==='care'?-(careT(v)??1e9)-v[PRICE]:S.sort==='ins'?-insure(v).t:S.sort==='total'?-(total(v)??1e12-v[PRICE]):S.sort==='own'?-(own(v)??1e9)-v[PRICE]:s??part(v)??-v[PRICE];
   if(!o||(s!=null&&o.s==null)||((s==null)===(o.s==null)&&k>o.k+1e-9))m.set(v[CAR],{i,s,k})});
  const a=[...m.values()],V=x=>D.vars[x.i],by={score:x=>-(x.s??part(V(x))??-1),fuel:x=>fuel(V(x))??1e9,care:x=>careT(V(x))??1e9,ins:x=>insure(V(x)).t,total:x=>total(V(x))??1e12,own:x=>own(V(x))??1e9,price:x=>V(x)[PRICE],safe:x=>-(V(x).p[0]??-1)}[S.sort],so=(x,y)=>by(x)-by(y)||(y.s||0)-(x.s||0);
@@ -178,7 +181,9 @@ const care=v=>{const g=D.mg[v[MG]],c=D.cars[v[CAR]];if(!g)return null;const km=S
 const VALUE=[.95,.8,.7,.6,.5],NCB=[0,.2,.25,.35,.45];
 const insure=v=>{const cc=D.eng[v[ENG]][1],k=cc<=1000?0:cc<=1500?1:2,tp=[2094,3416,7897][k]*1.18,rate=[.03127,.03283,.0344][k]*.5*(S.cover==='zero'?1.2:1)*1.18;
  const od=S.cover==='tp'?0:v[PRICE]*1e5*VALUE.reduce((a,x,i)=>a+x*(1-NCB[i]),0)*rate,first=(S.cover==='tp'?0:v[PRICE]*1e5*VALUE[0]*rate)+4*tp;return{od,tp:tp*5,t:od+tp*5,first}};
-const total=v=>own(v)==null?null:v[PRICE]*1e5+own(v)+insure(v).t,lakh=x=>'₹'+(x/1e5).toFixed(1)+' lakh';
+// Karnataka lifetime tax: one rate on the whole price, 11% cess on the tax; fixed = Rs 1,000 cess, 600 registration, about 400 plate and 500 FASTag
+const taxRate=p=>p<=5?.13:p<=10?.14:p<=20?.17:.18,road=v=>S.reg==='ka'?v[PRICE]*1e5*taxRate(v[PRICE])*1.11+2500:0,onroad=v=>v[PRICE]*1e5+road(v)+insure(v).first;
+const total=v=>own(v)==null?null:v[PRICE]*1e5+road(v)+own(v)+insure(v).t,lakh=x=>'₹'+(x/1e5).toFixed(1)+' lakh';
 const crash=c=>c.cs===3?'Never crash tested':c.cs===2?'Older version: '+c.cn:c.cs===1?stars(c)+', tested before the latest update':stars(c)+' for the version on sale';
 const stars=c=>c.st==null?'No crash result':c.st+(c.st===1?' star':' stars');
 const shellBad=c=>/^Unstable|footwell unstable/.test(c.sh);
@@ -186,19 +191,19 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,open:null}))}c
 function list(){
  const [r,u]=pick(),n=r.length+u.length;
  $('count').textContent=n?(r.length?r.length+(r.length===1?' car ranked':' cars ranked'):'No ranked cars'):'No cars fit';
- $('list').innerHTML=r.map(({i,s})=>{const v=D.vars[i],c=D.cars[v[CAR]],on=S.cmp.includes(i);return `<li class="car"><div class="pt">${Math.round(s)}<small>of 100</small></div><button type="button" class="open" data-o="${i}"><h3>${esc(c.n)}</h3><small>${esc(v[TRIM])}, ${auto(v[GEAR])?'automatic':'manual'}. ${stars(c)}, about ${v[KM].toFixed(1)} km/l${v[ROUGH]?' (rough)':''}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${inr(fuel(v))} fuel a month</small></div><div class="care">${total(v)==null?'No 5-year total':`5-year total about <b>${lakh(total(v))}</b>`}</div><div class="parts">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]}</div>`).join('')}</div><div class="act"><button type="button" data-o="${i}">See inside</button><button type="button" data-c="${i}" aria-pressed="${on}">${on?'Added':'Compare'}</button>${shellBad(c)?`<span class="bad">Body shell: ${esc(c.sh.toLowerCase())}</span>`:''}${c.cs===1?'<span class="old">Tested before its latest update</span>':''}</div></li>`}).join('')||`<li class="none">${S.w.some(x=>x)?(n?'The cars that fit are missing data, so they are listed below.':'Raise the budget or remove a must-have to see cars.'):'Move at least one priority above zero to rank cars.'}</li>`;
+ $('list').innerHTML=r.map(({i,s})=>{const v=D.vars[i],c=D.cars[v[CAR]],on=S.cmp.includes(i);return `<li class="car"><div class="pt">${Math.round(s)}<small>of 100</small></div><button type="button" class="open" data-o="${i}"><h3>${esc(c.n)}</h3><small>${esc(v[TRIM])}, ${auto(v[GEAR])?'automatic':'manual'}. ${stars(c)}, about ${v[KM].toFixed(1)} km/l${v[ROUGH]?' (rough)':''}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road<br>${inr(fuel(v))} fuel a month</small></div><div class="care">${total(v)==null?'No 5-year total':`5-year total about <b>${lakh(total(v))}</b>`}</div><div class="parts">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]}</div>`).join('')}</div><div class="act"><button type="button" data-o="${i}">See inside</button><button type="button" data-c="${i}" aria-pressed="${on}">${on?'Added':'Compare'}</button>${shellBad(c)?`<span class="bad">Body shell: ${esc(c.sh.toLowerCase())}</span>`:''}${c.cs===1?'<span class="old">Tested before its latest update</span>':''}</div></li>`}).join('')||`<li class="none">${S.w.some(x=>x)?(n?'The cars that fit are missing data, so they are listed below.':'Raise the budget or remove a must-have to see cars.'):'Move at least one priority above zero to rank cars.'}</li>`;
  $('un').hidden=!u.length;
- $('unlist').innerHTML=u.map(({i})=>{const v=D.vars[i],c=D.cars[v[CAR]],q=part(v);return `<li><div class="pt">${q==null?'–':Math.round(q)}</div><button type="button" data-o="${i}"><b>${esc(c.n)}</b><small>${esc(v[TRIM])}. ${esc(crash(c))}${v[KM]?'':'. No mileage figure'}</small></button><div class="pr">${rs(v[PRICE])}${v[KM]?`<br><small>${inr(fuel(v))} fuel</small>`:''}</div></li>`}).join('');
+ $('unlist').innerHTML=u.map(({i})=>{const v=D.vars[i],c=D.cars[v[CAR]],q=part(v);return `<li><div class="pt">${q==null?'–':Math.round(q)}</div><button type="button" data-o="${i}"><b>${esc(c.n)}</b><small>${esc(v[TRIM])}. ${esc(crash(c))}${v[KM]?'':'. No mileage figure'}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road</small></div></li>`}).join('');
  $('tray').hidden=!S.cmp.length;$('trayT').textContent=S.cmp.length+' of 3 picked';$('cmp').disabled=S.cmp.length<2;$('cmp').style.opacity=S.cmp.length<2?.5:1;
  save()}
 function ctl(){
- $('budget').value=S.budget;$('budgetOut').textContent='₹'+S.budget+' lakh';$('budget').setAttribute('aria-valuetext',S.budget+' lakh rupees');
+ $('budget').value=S.budget;$('budgetL').textContent=S.basis==='road'?'On-road budget up to':'Budget up to';$('budgetOut').textContent='₹'+S.budget+' lakh';$('budget').setAttribute('aria-valuetext',S.budget+' lakh rupees');
  document.querySelectorAll('#gear button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gear));
  const t=S.w.reduce((a,b)=>a+b,0)||1;PARTS.forEach((p,i)=>{$('w-'+p[0]).value=S.w[i];$('o-'+p[0]).textContent=Math.round(S.w[i]/t*100)+'%'});
  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',PRE[b.dataset.p].join()===S.w.join()));
  document.querySelectorAll('#feats button').forEach(b=>b.setAttribute('aria-pressed',!!(S.must>>b.dataset.f&1)));
  const n=bits(S.must),m=!!S.body+!!S.seats+!!S.stars+!!S.q+!!S.cur;$('fuelNow').textContent=S.kmm.toLocaleString('en-IN')+' km a month';$('city').value=[...$('city').options].some(o=>+o.value===S.ppl)?String(S.ppl):'';for(const k of['kmm','ppl'])if(document.activeElement!==$(k))$(k).value=S[k];$('inCount').textContent=n?n+' chosen':'';$('moreCount').textContent=m?m+' set':'';
- for(const k of['body','seats','stars','q','cur','sort','cover'])if($(k).value!==String(S[k]))$(k).value=S[k]}
+ for(const k of['body','seats','stars','q','cur','sort','cover','reg','basis'])if($(k).value!==String(S[k]))$(k).value=S[k]}
 const go=()=>{ctl();list()};
 // top view of the cabin; front of the car is on the left
 function cabin(v){const c=D.cars[v[CAR]],has=k=>v[MASK]>>F.findIndex(f=>f[0]===k)&1,rows=c.s>=6?3:2,W=520;
@@ -227,6 +232,7 @@ const kv=a=>`<dl class="kv">${a.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></d
 function detail(i){const v=D.vars[i],c=D.cars[v[CAR]],e=D.eng[v[ENG]],s=score(v),sib=D.vars.map((x,k)=>[x,k]).filter(([x])=>x[CAR]===v[CAR]).sort((a,b)=>a[0][PRICE]-b[0][PRICE]);
  S.open=i;$('dT').textContent=c.n;
  $('dB').innerHTML=`<label for="trim"><b>Trim and engine</b></label><select id="trim">${sib.map(([x,k])=>`<option value="${k}"${k===i?' selected':''}>${rs(x[PRICE])}: ${esc(x[TRIM])}, ${esc(D.eng[x[ENG]][0])}, ${x[GEAR]}</option>`).join('')}</select>
+<h3>On-road price: about ${lakh(onroad(v))}</h3>${kv([['Ex-showroom',rs(v[PRICE])],...(S.reg==='ka'?[['Road tax and registration',near(road(v))]]:[]),['First insurance bill',near(insure(v).first)]])}<p style="margin-top:8px"><small>${S.reg==='ka'?`Karnataka charges ${Math.round(taxRate(v[PRICE])*100)}% at this price, plus 11% cess on that tax. Registration, number plate and FASTag add about ₹2,500.`:'Road tax is left out.'}${v[PRICE]>10?` The dealer also collects 1% (${near(v[PRICE]*1e3)}) as advance income tax, which you can claim back in your tax return.`:''} Dealer handling and accessories are extra.</small></p>
 <h3>Inside the car</h3><div class="cab">${cabin(v)}</div><p><small>Drawn from listed features. Seat shapes and spacing are not to scale.</small></p>
 <ul class="fl" style="margin-top:12px">${F.map((f,k)=>[v[MASK]>>k&1,f[1]]).sort((a,b)=>b[0]-a[0]).map(([y,t])=>`<li class="${y?'':'no'}">${y?'':'<span style="position:absolute;clip-path:inset(50%)">Not included: </span>'}${t}</li>`).join('')}</ul>
 <h3>Space</h3>${kv([['Seats',c.s],['Boot',c.boot?c.boot+' litres':'Not listed'],['Wheelbase',c.wb?(c.wb/1000).toFixed(2)+' m':'Not listed'],['Length',c.len?(c.len/1000).toFixed(2)+' m':'Not listed']])}
@@ -235,7 +241,7 @@ function detail(i){const v=D.vars[i],c=D.cars[v[CAR]],e=D.eng[v[ENG]],s=score(v)
 ${v[KM]?`<h3>Mileage and fuel cost</h3><div class="mil">${v[CLAIM]?`Claimed<div><b class="c" style="width:${Math.min(100,v[CLAIM]/27*100)}%">${v[CLAIM]} km/l</b></div>`:''}Likely<div><b style="width:${Math.max(26,v[KM]/27*100)}%">${v[KM].toFixed(1)} km/l</b></div></div>${v[ROUGH]?`<p style="margin-top:8px"><small>Rough figure. ${esc(v[ROUGH])}</small></p>`:''}<div style="margin-top:14px">${kv([['Fuel a month',inr(fuel(v))],['Fuel a year',inr(fuel(v)*12)],['Fuel over 5 years',inr(fuel(v)*60)]])}</div><p style="margin-top:8px"><small>At ${S.kmm.toLocaleString('en-IN')} km a month and ₹${S.ppl} a litre.</small></p>`:'<p style="margin-top:14px">No mileage figure found, so fuel cost can\'t be worked out.</p>'}
 ${(m=>m?`<h3>5-year maintenance: about ${near(m.t)}</h3><div class="mil up">${m.a.map(([k,x,t])=>`<span>${k}</span><div><b style="width:${x/Math.max(...m.a.map(y=>y[1]))*100}%"></b><span>${x?near(x):'₹0'} <small>${t}</small></span></div>`).join('')}</div>${v[KM]?`<div style="margin-top:16px">${kv([['Maintenance a year',near(m.t/5)],['Fuel + maintenance, 5 years',near(own(v))]])}</div>`:''}<p style="margin-top:8px"><small>At ${S.kmm.toLocaleString('en-IN')} km a month, serviced at least once a year. ${m.g[4]>1&&m.g[2]!==m.g[3]?`Published service figures for this group (${esc(m.g[0])}) run from ${inr(m.g[2])} to ${inr(m.g[3])} for 5 visits.`:`Service is based on one published figure (${esc(m.g[0])}), so treat it as rough.`} Repairs and accident damage are not included.</small></p>`:'<h3>5-year maintenance</h3><p>No published service cost found for this car.</p>')(care(v))}
 ${(n=>`<h3>5-year insurance: about ${near(n.t)}</h3>${kv([['First bill',near(n.first)],['Own damage, 5 years',n.od?near(n.od):'Not covered'],['Third-party, 5 years',near(n.tp)]])}<p style="margin-top:8px"><small>Includes 18% GST. ${n.od?'Own damage is an estimate for a big city with no claims. Dealer quotes are often higher, so compare online too.':'This cover pays nothing for damage to your own car.'} The first bill is bigger because new cars need 4 years of third-party cover upfront.</small></p>
-${total(v)==null?'':`<h3>5-year total: about ${lakh(total(v))}</h3><div class="mil up">${[['Car price',v[PRICE]*1e5],['Fuel',fuel(v)*60],['Insurance',n.t],['Maintenance',careT(v)]].map(([k,x])=>`<span>${k}</span><div><b style="width:${x/Math.max(v[PRICE]*1e5,fuel(v)*60)*100}%"></b><span>${lakh(x)}</span></div>`).join('')}</div><p style="margin-top:8px"><small>Road tax, registration, loan interest, parking and repairs are not included. Neither is what you get back when you sell the car.</small></p>`}`)(insure(v))}
+${total(v)==null?'':`<h3>5-year total: about ${lakh(total(v))}</h3><div class="mil up">${[['Car price',v[PRICE]*1e5],...(road(v)?[['Road tax',road(v)]]:[]),['Fuel',fuel(v)*60],['Insurance',n.t],['Maintenance',careT(v)]].map(([k,x])=>`<span>${k}</span><div><b style="width:${x/Math.max(v[PRICE]*1e5,fuel(v)*60)*100}%"></b><span>${lakh(x)}</span></div>`).join('')}</div><p style="margin-top:8px"><small>${road(v)?'Loan':'Road tax, registration, loan'} interest, parking and repairs are not included. Neither is what you get back when you sell the car.</small></p>`}`)(insure(v))}
 <h3>Your score${s==null?'':': '+Math.round(s)+' of 100'}</h3>${s==null?`<p>${part(v)==null?'Not ranked, because the mileage figure is missing.':'Not ranked. Without safety, it scores '+Math.round(part(v))+' of 100.'}</p>`:`<div class="parts" style="font-size:14px">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]} <b>${Math.round(v.p[k])}</b></div>`).join('')}</div>`}
 <p style="margin-top:22px"><a href="${esc(c.u)}" target="_blank" rel="noopener">Full trim list on VariantWise</a></p>`;
  $('trim').onchange=ev=>{detail(+ev.target.value);$('trim').focus()};show()}
@@ -243,7 +249,7 @@ function compare(){const vs=S.cmp.map(i=>D.vars[i]),C=vs.map(v=>D.cars[v[CAR]]);
  const row=(t,a,f=x=>x,dir=0)=>{const n=a.filter(x=>x!=null&&x!==0),b=dir&&n.length>1?(dir>0?Math.max(...n):Math.min(...n)):null,tie=b!=null&&n.every(x=>x===b);return `<tr><th scope="row">${t}</th>${a.map(x=>`<td class="${b!=null&&!tie&&x===b?'best':''}">${x==null||x===0&&dir?'No figure':f(x)}</td>`).join('')}</tr>`};
  const sc=vs.map(score);
  $('dB').innerHTML=`<table><thead><tr><td></td>${vs.map((v,k)=>`<th scope="col">${esc(C[k].n)}<br><small>${esc(v[TRIM])}</small></th>`).join('')}</tr></thead><tbody>${[
- row('Your score',sc,x=>Math.round(x),1),row('Price',vs.map(v=>v[PRICE]),rs,-1),row('Crash stars',C.map(c=>c.st),x=>x,1),row('Crash test covers',C.map(c=>['Version on sale','Before latest update','Older version only','Never tested'][c.cs])),row('Body shell',C.map(c=>esc(c.sh))),row('Likely mileage',vs.map(v=>v[KM]),x=>x.toFixed(1)+' km/l',1),row('Fuel a month',vs.map(fuel),inr,-1),row('5-year maintenance',vs.map(careT),near,-1),row('Fuel + maintenance, 5 years',vs.map(own),near,-1),row('Insurance, 5 years',vs.map(v=>insure(v).t),near,-1),row('5-year total',vs.map(total),lakh,-1),row('Power',vs.map(v=>D.eng[v[ENG]][2]),x=>x+' PS',1),row('Gearbox',vs.map(v=>v[GEAR])),row('Seats',C.map(c=>c.s)),row('Boot',C.map(c=>c.boot),x=>x+' L',1),row('Screen',vs.map(v=>v[SCR]?v[SCR]+' inch':'None')),row('Sunroof',vs.map(v=>['None','Single','Panoramic'][v[SUN]])),row('Features inside',vs.map(v=>bits(v[MASK])),x=>x+' of '+F.length,1),
+ row('Your score',sc,x=>Math.round(x),1),row('Price',vs.map(v=>v[PRICE]),rs,-1),row('On-road price',vs.map(onroad),lakh,-1),row('Crash stars',C.map(c=>c.st),x=>x,1),row('Crash test covers',C.map(c=>['Version on sale','Before latest update','Older version only','Never tested'][c.cs])),row('Body shell',C.map(c=>esc(c.sh))),row('Likely mileage',vs.map(v=>v[KM]),x=>x.toFixed(1)+' km/l',1),row('Fuel a month',vs.map(fuel),inr,-1),row('5-year maintenance',vs.map(careT),near,-1),row('Fuel + maintenance, 5 years',vs.map(own),near,-1),row('Insurance, 5 years',vs.map(v=>insure(v).t),near,-1),row('5-year total',vs.map(total),lakh,-1),row('Power',vs.map(v=>D.eng[v[ENG]][2]),x=>x+' PS',1),row('Gearbox',vs.map(v=>v[GEAR])),row('Seats',C.map(c=>c.s)),row('Boot',C.map(c=>c.boot),x=>x+' L',1),row('Screen',vs.map(v=>v[SCR]?v[SCR]+' inch':'None')),row('Sunroof',vs.map(v=>['None','Single','Panoramic'][v[SUN]])),row('Features inside',vs.map(v=>bits(v[MASK])),x=>x+' of '+F.length,1),
  ...F.map((f,k)=>['scr','sun'].includes(f[0])?'':row(f[1],vs.map(v=>v[MASK]>>k&1?'Yes':'No')))].join('')}</tbody></table>`;show()}
 function show(){const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.style.overflow='hidden'}
 $('dlg').addEventListener('close',()=>{S.open=null;document.documentElement.style.overflow=''});
@@ -258,10 +264,10 @@ $('sliders').oninput=e=>{S.w[e.target.dataset.w]=+e.target.value;go()};
 $('presets').onclick=e=>{const p=e.target.dataset.p;if(p){S.w=[...PRE[p]];go()}};
 $('feats').onclick=e=>{const f=e.target.dataset.f;if(f){S.must^=1<<f;go()}};
 $('body').onchange=e=>{S.body=e.target.value;go()};$('seats').onchange=e=>{S.seats=+e.target.value;go()};$('stars').onchange=e=>{S.stars=+e.target.value;go()};$('q').oninput=e=>{S.q=e.target.value;go()};
-$('cur').onchange=e=>{S.cur=+e.target.value;go()};$('cover').onchange=e=>{S.cover=e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
+$('cur').onchange=e=>{S.cur=+e.target.value;go()};for(const k of['reg','basis'])$(k).onchange=e=>{S[k]=e.target.value;go()};$('cover').onchange=e=>{S.cover=e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
 const num=(k,lo,hi)=>$(k).oninput=e=>{const x=parseFloat(e.target.value);if(x>=lo&&x<=hi){S[k]=x;go()}};num('kmm',0,20000);num('ppl',1,500);for(const k of['kmm','ppl'])$(k).onblur=()=>ctl();
 $('city').onchange=e=>{if(e.target.value){S.ppl=+e.target.value;go()}else $('ppl').focus()};
-$('reset').onclick=()=>{S={...base(),cmp:S.cmp,kmm:S.kmm,ppl:S.ppl,cover:S.cover};go()};
+$('reset').onclick=()=>{S={...base(),cmp:S.cmp,kmm:S.kmm,ppl:S.ppl,cover:S.cover,reg:S.reg,basis:S.basis};go()};
 const tap=e=>{const b=e.target.closest('[data-o],[data-c]');if(!b)return;if(b.dataset.o)return detail(+b.dataset.o);const i=+b.dataset.c;if(S.cmp.includes(i))S.cmp=S.cmp.filter(x=>x!==i);else if(S.cmp.length<3)S.cmp.push(i);else{$('trayT').textContent='Three is the limit';return}list();document.querySelector(`[data-c="${i}"]`)?.focus()};
 $('list').onclick=tap;$('unlist').onclick=tap;$('cmp').onclick=()=>S.cmp.length>1&&compare();$('clr').onclick=()=>{S.cmp=[];list()};
 const wide=matchMedia('(min-width:960px)').matches;$('dPri').open=$('dMore').open=wide;$('dIn').open=false;$('dFuel').open=wide;
