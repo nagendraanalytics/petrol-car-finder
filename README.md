@@ -30,3 +30,10 @@ The LICENSE file covers the code only. The data has its own terms:
 - Car photos: linked from Wikimedia Commons under Creative Commons licences or CC0. Each photo's author and licence is in the `ph` field of `src/data.json` and shown in the app. Keep these credits.
 - Pictures in `img/` are generic drawings for cars with no free photo. They don't show a real model.
 - Worldwide prices: Car Fact Sheet (USA), Auto Express and Carwow (UK), CARQUNO, Kakaku.com, car-repo.jp and other car sites (Japan), PyLab.me's Autohome data, CC BY 4.0 (China), and VariantWise, CC BY 4.0 (India). The data behind the China list was collected from Autohome, whose own terms may apply. Check each source's terms before commercial use.
+
+## USA finder
+
+- Crash stars: NHTSA. Fuel economy: EPA. Both read from Car Fact Sheet, December 2026.
+- Safety awards: IIHS 2026 Top Safety Pick list.
+- Maintenance, tyres, repairs and insurance: AAA Your Driving Costs 2026, averages by size group.
+- Power and cabin features are not included for US cars yet.
