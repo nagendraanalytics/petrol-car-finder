@@ -96,14 +96,17 @@ li.car{display:grid;grid-template-columns:58px 1fr auto;gap:4px 14px;padding:16p
 .pr{text-align:right;font-weight:700;white-space:nowrap;font-size:17px}
 .parts{grid-column:2/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:13px;color:var(--soft)}
 .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-bottom:3px}.bar i{display:block;height:100%;background:var(--mark)}
-.care{grid-column:2/-1;font-size:15px}
+.care{grid-column:2/-1;font-size:15px;display:flex;gap:14px;align-items:center}
+.ph{display:block;padding:0;border:0;background:var(--fill);border-radius:10px;overflow:hidden;flex:none;width:168px;min-height:0;cursor:pointer}.ph img,.big img,th img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.un li .ph{flex:none;width:96px;padding:0;margin:10px 0;border-radius:8px;align-self:flex-start}
+.big{margin:0 0 18px}.big img{border-radius:12px;background:var(--fill)}.big figcaption{font-size:14px;color:var(--soft);margin-top:6px}th img{border-radius:8px;margin-bottom:6px;min-width:84px}
 .act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .act button{font-size:15px;min-height:44px;font-weight:600}.act button[aria-pressed=true]{background:var(--mark);color:var(--bg);border-color:var(--mark)}
 .bad{color:var(--hot);font-weight:600}
 .un{padding:26px 0 0}.un h2{font-size:22px}.un li{display:flex;gap:12px;border-top:1px solid var(--line)}.un li button{flex:1;border:0;background:none;text-align:left;padding:10px 0;border-radius:0}.un li b{display:block}.un li .pr{padding-top:10px}.un li .pt{padding-top:14px;width:46px;font-size:28px;color:var(--soft)}
 .none{padding:28px 0;border-top:1px solid var(--line)}
 footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p+p{margin-top:8px}
-@media(max-width:480px){li.car{grid-template-columns:46px 1fr auto;column-gap:10px}.pt{font-size:28px}.car h3{font-size:19px}.parts,.care{grid-column:1/-1}.parts{margin-top:4px}.act{grid-column:1/-1}}
+@media(max-width:480px){li.car{grid-template-columns:46px 1fr auto;column-gap:10px}.ph{width:150px}.un li .ph{width:78px}.un li{gap:10px}.un li .pt{width:auto;min-width:30px;font-size:24px}.pt{font-size:28px}.car h3{font-size:19px}.parts,.care{grid-column:1/-1}.parts{margin-top:4px}.act{grid-column:1/-1}}
 </style>
 <section>
 <div class="head"><h2 id="count" aria-live="polite"></h2><button type="button" id="reset">Reset</button></div>
@@ -117,6 +120,8 @@ footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p
 <p>Insurance uses the government's third-party rates and the standard own damage rate for big cities, with a typical 50% insurer discount and no claims. </p>
 <p>On-road price uses Karnataka's lifetime tax rates for petrol cars, checked in December 2026, and an estimated first insurance bill. It is not a dealer quote.</p>
 <p>Points for inside the car count listed features. They don't measure material quality, noise or seat comfort.</p>
+<p>Car photos come from Wikimedia Commons, by the photographers credited below. Colour and details can differ from the car on sale. Cars without a free photo show a generic drawing.</p>
+<details><summary>Photo credits</summary><div id="cred"></div></details>
 <p>Prices, trims and features: <a href="https://variantwise.com">Data: VariantWise (variantwise.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Crash results: Bharat NCAP and Global NCAP. Body shell: Global NCAP, as reported by Autocar India.</p>
 </footer>
 </section>
@@ -188,12 +193,19 @@ const crash=c=>c.cs===3?'Never crash tested':c.cs===2?'Older version: '+c.cn:c.c
 const stars=c=>c.st==null?'No crash result':c.st+(c.st===1?' star':' stars');
 const shellBad=c=>/^Unstable|footwell unstable/.test(c.sh);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,open:null}))}catch{}}
+// photos are on Wikimedia Commons; cars without a free photo get a plain drawing of their body type
+const gen=c=>'img/'+c.b.toLowerCase().replace(/ /g,'-')+'.webp';
+const shot=(c,w,lazy)=>`<img src="${c.ph?`https://thumb.wikimedia.org/wikipedia/commons/thumb/${c.ph[0]}/${w}px-${c.ph[0].slice(5)}`:gen(c)}" data-g="${gen(c)}" width="${w}" height="${Math.round(w*5/8)}"${lazy?' loading="lazy"':''} decoding="async" alt="${c.ph?esc(c.n):'Generic '+esc(c.b)+' drawing'}">`;
+const lic=l=>l==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':'https://creativecommons.org/licenses/'+l.slice(3).toLowerCase().replace(/ /g,'/')+'/';
+const pnote=c=>!c.ph?'Generic drawing':/^Older/.test(c.ph[4])?'Older version pictured':'';
+const credit=c=>c.ph?`Photo: <a href="https://commons.wikimedia.org/wiki/File:${c.ph[0].slice(5)}" target="_blank" rel="noopener">${esc(c.ph[2])}</a>, <a href="${lic(c.ph[3])}" target="_blank" rel="noopener">${c.ph[3]}</a>, cropped to fit.`:'';
+document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!m.dataset.g)return;if(m.src.includes('/960px-')){m.src=m.src.replace('/960px-','/500px-');return}{const f=m.closest('.big');if(f)f.querySelector('figcaption').textContent='The photo did not load. This is a generic drawing, not its real shape.';m.src=m.dataset.g;m.alt='Generic drawing. The photo did not load';delete m.dataset.g}},true);
 function list(){
  const [r,u]=pick(),n=r.length+u.length;
  $('count').textContent=n?(r.length?r.length+(r.length===1?' car ranked':' cars ranked'):'No ranked cars'):'No cars fit';
- $('list').innerHTML=r.map(({i,s})=>{const v=D.vars[i],c=D.cars[v[CAR]],on=S.cmp.includes(i);return `<li class="car"><div class="pt">${Math.round(s)}<small>of 100</small></div><button type="button" class="open" data-o="${i}"><h3>${esc(c.n)}</h3><small>${esc(v[TRIM])}, ${auto(v[GEAR])?'automatic':'manual'}. ${stars(c)}, about ${v[KM].toFixed(1)} km/l${v[ROUGH]?' (rough)':''}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road<br>${inr(fuel(v))} fuel a month</small></div><div class="care">${total(v)==null?'No 5-year total':`5-year total about <b>${lakh(total(v))}</b>`}</div><div class="parts">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]}</div>`).join('')}</div><div class="act"><button type="button" data-o="${i}">See inside</button><button type="button" data-c="${i}" aria-pressed="${on}">${on?'Added':'Compare'}</button>${shellBad(c)?`<span class="bad">Body shell: ${esc(c.sh.toLowerCase())}</span>`:''}${c.cs===1?'<span class="old">Tested before its latest update</span>':''}</div></li>`}).join('')||`<li class="none">${S.w.some(x=>x)?(n?'The cars that fit are missing data, so they are listed below.':'Raise the budget or remove a must-have to see cars.'):'Move at least one priority above zero to rank cars.'}</li>`;
+ $('list').innerHTML=r.map(({i,s})=>{const v=D.vars[i],c=D.cars[v[CAR]],on=S.cmp.includes(i);return `<li class="car"><div class="pt">${Math.round(s)}<small>of 100</small></div><button type="button" class="open" data-o="${i}"><h3>${esc(c.n)}</h3><small>${esc(v[TRIM])}, ${auto(v[GEAR])?'automatic':'manual'}. ${stars(c)}, about ${v[KM].toFixed(1)} km/l${v[ROUGH]?' (rough)':''}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road<br>${inr(fuel(v))} fuel a month</small></div><div class="care"><button type="button" class="ph" data-o="${i}" tabindex="-1" aria-hidden="true">${shot(c,330,1)}</button><div>${total(v)==null?'No 5-year total':`5-year total about <b>${lakh(total(v))}</b>`}${pnote(c)?`<br><small>${pnote(c)}</small>`:''}</div></div><div class="parts">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]}</div>`).join('')}</div><div class="act"><button type="button" data-o="${i}">See inside</button><button type="button" data-c="${i}" aria-pressed="${on}">${on?'Added':'Compare'}</button>${shellBad(c)?`<span class="bad">Body shell: ${esc(c.sh.toLowerCase())}</span>`:''}${c.cs===1?'<span class="old">Tested before its latest update</span>':''}</div></li>`}).join('')||`<li class="none">${S.w.some(x=>x)?(n?'The cars that fit are missing data, so they are listed below.':'Raise the budget or remove a must-have to see cars.'):'Move at least one priority above zero to rank cars.'}</li>`;
  $('un').hidden=!u.length;
- $('unlist').innerHTML=u.map(({i})=>{const v=D.vars[i],c=D.cars[v[CAR]],q=part(v);return `<li><div class="pt">${q==null?'–':Math.round(q)}</div><button type="button" data-o="${i}"><b>${esc(c.n)}</b><small>${esc(v[TRIM])}. ${esc(crash(c))}${v[KM]?'':'. No mileage figure'}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road</small></div></li>`}).join('');
+ $('unlist').innerHTML=u.map(({i})=>{const v=D.vars[i],c=D.cars[v[CAR]],q=part(v);return `<li><div class="pt">${q==null?'–':Math.round(q)}</div><button type="button" class="ph" data-o="${i}" tabindex="-1" aria-hidden="true">${shot(c,250,1)}</button><button type="button" data-o="${i}"><b>${esc(c.n)}</b><small>${esc(v[TRIM])}. ${esc(crash(c))}${v[KM]?'':'. No mileage figure'}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${lakh(onroad(v))} on-road</small></div></li>`}).join('');
  $('tray').hidden=!S.cmp.length;$('trayT').textContent=S.cmp.length+' of 3 picked';$('cmp').disabled=S.cmp.length<2;$('cmp').style.opacity=S.cmp.length<2?.5:1;
  save()}
 function ctl(){
@@ -231,7 +243,7 @@ function cabin(v){const c=D.cars[v[CAR]],has=k=>v[MASK]>>F.findIndex(f=>f[0]===k
 const kv=a=>`<dl class="kv">${a.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
 function detail(i){const v=D.vars[i],c=D.cars[v[CAR]],e=D.eng[v[ENG]],s=score(v),sib=D.vars.map((x,k)=>[x,k]).filter(([x])=>x[CAR]===v[CAR]).sort((a,b)=>a[0][PRICE]-b[0][PRICE]);
  S.open=i;$('dT').textContent=c.n;
- $('dB').innerHTML=`<label for="trim"><b>Trim and engine</b></label><select id="trim">${sib.map(([x,k])=>`<option value="${k}"${k===i?' selected':''}>${rs(x[PRICE])}: ${esc(x[TRIM])}, ${esc(D.eng[x[ENG]][0])}, ${x[GEAR]}</option>`).join('')}</select>
+ $('dB').innerHTML=`<figure class="big">${shot(c,960)}<figcaption>${c.ph?(c.ph[1]?`${c.ph[1]} model. `:'')+(c.ph[4]?esc(c.ph[4])+' ':'')+credit(c):`No free photo of this car yet. This is a generic ${esc(c.b)} drawing, not its real shape.`}</figcaption></figure><label for="trim"><b>Trim and engine</b></label><select id="trim">${sib.map(([x,k])=>`<option value="${k}"${k===i?' selected':''}>${rs(x[PRICE])}: ${esc(x[TRIM])}, ${esc(D.eng[x[ENG]][0])}, ${x[GEAR]}</option>`).join('')}</select>
 <h3>On-road price: about ${lakh(onroad(v))}</h3>${kv([['Ex-showroom',rs(v[PRICE])],...(S.reg==='ka'?[['Road tax and registration',near(road(v))]]:[]),['First insurance bill',near(insure(v).first)]])}<p style="margin-top:8px"><small>${S.reg==='ka'?`Karnataka charges ${Math.round(taxRate(v[PRICE])*100)}% at this price, plus 11% cess on that tax. Registration, number plate and FASTag add about ₹2,500.`:'Road tax is left out.'}${v[PRICE]>10?` The dealer also collects 1% (${near(v[PRICE]*1e3)}) as advance income tax, which you can claim back in your tax return.`:''} Dealer handling and accessories are extra.</small></p>
 <h3>Inside the car</h3><div class="cab">${cabin(v)}</div><p><small>Drawn from listed features. Seat shapes and spacing are not to scale.</small></p>
 <ul class="fl" style="margin-top:12px">${F.map((f,k)=>[v[MASK]>>k&1,f[1]]).sort((a,b)=>b[0]-a[0]).map(([y,t])=>`<li class="${y?'':'no'}">${y?'':'<span style="position:absolute;clip-path:inset(50%)">Not included: </span>'}${t}</li>`).join('')}</ul>
@@ -248,7 +260,7 @@ ${total(v)==null?'':`<h3>5-year total: about ${lakh(total(v))}</h3><div class="m
 function compare(){const vs=S.cmp.map(i=>D.vars[i]),C=vs.map(v=>D.cars[v[CAR]]);S.open='cmp';$('dT').textContent='Compare';
  const row=(t,a,f=x=>x,dir=0)=>{const n=a.filter(x=>x!=null&&x!==0),b=dir&&n.length>1?(dir>0?Math.max(...n):Math.min(...n)):null,tie=b!=null&&n.every(x=>x===b);return `<tr><th scope="row">${t}</th>${a.map(x=>`<td class="${b!=null&&!tie&&x===b?'best':''}">${x==null||x===0&&dir?'No figure':f(x)}</td>`).join('')}</tr>`};
  const sc=vs.map(score);
- $('dB').innerHTML=`<table><thead><tr><td></td>${vs.map((v,k)=>`<th scope="col">${esc(C[k].n)}<br><small>${esc(v[TRIM])}</small></th>`).join('')}</tr></thead><tbody>${[
+ $('dB').innerHTML=`<table><thead><tr><td></td>${vs.map((v,k)=>`<th scope="col">${shot(C[k],330)}${esc(C[k].n)}<br><small>${esc(v[TRIM])}</small></th>`).join('')}</tr></thead><tbody>${[
  row('Your score',sc,x=>Math.round(x),1),row('Price',vs.map(v=>v[PRICE]),rs,-1),row('On-road price',vs.map(onroad),lakh,-1),row('Crash stars',C.map(c=>c.st),x=>x,1),row('Crash test covers',C.map(c=>['Version on sale','Before latest update','Older version only','Never tested'][c.cs])),row('Body shell',C.map(c=>esc(c.sh))),row('Likely mileage',vs.map(v=>v[KM]),x=>x.toFixed(1)+' km/l',1),row('Fuel a month',vs.map(fuel),inr,-1),row('5-year maintenance',vs.map(careT),near,-1),row('Fuel + maintenance, 5 years',vs.map(own),near,-1),row('Insurance, 5 years',vs.map(v=>insure(v).t),near,-1),row('5-year total',vs.map(total),lakh,-1),row('Power',vs.map(v=>D.eng[v[ENG]][2]),x=>x+' PS',1),row('Gearbox',vs.map(v=>v[GEAR])),row('Seats',C.map(c=>c.s)),row('Boot',C.map(c=>c.boot),x=>x+' L',1),row('Screen',vs.map(v=>v[SCR]?v[SCR]+' inch':'None')),row('Sunroof',vs.map(v=>['None','Single','Panoramic'][v[SUN]])),row('Features inside',vs.map(v=>bits(v[MASK])),x=>x+' of '+F.length,1),
  ...F.map((f,k)=>['scr','sun'].includes(f[0])?'':row(f[1],vs.map(v=>v[MASK]>>k&1?'Yes':'No')))].join('')}</tbody></table>`;show()}
 function show(){const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.style.overflow='hidden'}
@@ -270,6 +282,7 @@ $('city').onchange=e=>{if(e.target.value){S.ppl=+e.target.value;go()}else $('ppl
 $('reset').onclick=()=>{S={...base(),cmp:S.cmp,kmm:S.kmm,ppl:S.ppl,cover:S.cover,reg:S.reg,basis:S.basis};go()};
 const tap=e=>{const b=e.target.closest('[data-o],[data-c]');if(!b)return;if(b.dataset.o)return detail(+b.dataset.o);const i=+b.dataset.c;if(S.cmp.includes(i))S.cmp=S.cmp.filter(x=>x!==i);else if(S.cmp.length<3)S.cmp.push(i);else{$('trayT').textContent='Three is the limit';return}list();document.querySelector(`[data-c="${i}"]`)?.focus()};
 $('list').onclick=tap;$('unlist').onclick=tap;$('cmp').onclick=()=>S.cmp.length>1&&compare();$('clr').onclick=()=>{S.cmp=[];list()};
+$('cred').innerHTML=D.cars.filter(c=>c.ph).map(c=>`<p><b>${esc(c.n)}.</b> ${credit(c)}</p>`).join('');
 const wide=matchMedia('(min-width:960px)').matches;$('dPri').open=$('dMore').open=wide;$('dIn').open=false;$('dFuel').open=wide;
 const start=h=>{let o=h;if(!okState(o))try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(okState(o)){S={...base(),...o,cmp:Array.isArray(o.cmp)?o.cmp:[]};S.cmp=S.cmp.filter(i=>D.vars[i])}const op=S.open;go();if(op==='cmp'&&S.cmp.length>1)compare();else if(typeof op==='number'&&D.vars[op])detail(op)};
