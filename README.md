@@ -52,3 +52,17 @@ The LICENSE file covers the code only. The data has its own terms:
 - Fuel: official WLTP figures, mostly VCA data of September 2026 through UK Motoring. Where petrol and hybrid versions are both known, the sums use the petrol figure.
 - Petrol: 148.3 pence a litre, UK average on 21 December 2026.
 - Costs: UK averages for every car. Insurance 562 pounds a year, servicing and repairs 500 pounds a year, two MOT tests, 2026/27 car tax.
+
+## China finder
+
+- Crash results: C-NCAP stars, or C-IASI (insurers' test) grades for the people inside, collected from Wikipedia, the testers' releases and Chinese press reports. China publishes no single list we could read. Some results are for the electric version of a car, and the app says so.
+- Fuel: official WLTC figures from Autohome and Chinese press reports, December 2026. For plug-in cars it is the figure with an empty battery.
+- Petrol: 7.86 yuan a litre, national average for 92 petrol on 26 December 2026.
+- Costs: averages by price group from an Autohome 2026 survey. The price limits of each group and the 400 yuan yearly vehicle tax are our estimates. Purchase tax is not included.
+- Only 19 cars have both a crash result and a fuel figure, so only those are ranked.
+
+## Best brands
+
+- Country view: the average score of a brand's ranked cars. A brand needs at least two.
+- Global view: each car is compared only with ranked cars in its own country. The number is how many of 100 rivals the brand's average car beats. A brand needs at least four ranked cars in two or more countries.
+- It covers crash results, official fuel use and price only. It does not cover reliability, service or resale value.
