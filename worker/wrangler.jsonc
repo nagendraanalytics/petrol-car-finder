@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "petrol-car-finder",
+  "keep_vars": true, // updates leave variables added in the dashboard alone
   "main": "src/index.js",
   "compatibility_date": "2026-12-25",
   "workers_dev": true,
