@@ -1,4 +1,4 @@
-# Petrol car finder
+# CarQ
 
 A one-page app that ranks petrol cars sold in India under ₹30 lakh by safety, running cost, price, power and what's inside. It has no server and no database.
 
