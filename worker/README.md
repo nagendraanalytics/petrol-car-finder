@@ -6,7 +6,7 @@ A Cloudflare Worker that passes CarQ's questions to Claude and keeps the API key
 
 1. In the [Claude Console](https://platform.claude.com), add credit, set a monthly spend limit and create an API key.
 2. In the [Cloudflare dashboard](https://dash.cloudflare.com), open **Workers & Pages**, choose **Create** and import this GitHub repository.
-3. Name the Worker `carq-ask` and set the root directory to `worker`. Keep the default deploy command, `npx wrangler deploy`.
+3. Name the Worker `petrol-car-finder` and set the root directory to `worker`. Keep the default deploy command, `npx wrangler deploy`.
 4. After it deploys, open the Worker's **Settings**, then **Variables and Secrets**. Add a **Secret** named `ANTHROPIC_API_KEY` with the key as its value.
 5. Open the Worker's address. It should show `{"ok":true,"key":true}`.
 6. Put that address in `ASK` in `../src/template.html`, run `python3 build.py`, and commit.

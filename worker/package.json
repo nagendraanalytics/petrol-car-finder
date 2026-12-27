@@ -1,5 +1,5 @@
 {
-  "name": "carq-ask",
+  "name": "petrol-car-finder",
   "private": true,
   "type": "module",
   "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
