@@ -45,3 +45,10 @@ The LICENSE file covers the code only. The data has its own terms:
 - Petrol: 175 yen a litre, national average on 21 December 2026.
 - Tax, insurance, repairs: group averages from carinsurance.jp, with compulsory insurance at the November 2026 rate.
 - Not included yet: power and cabin features.
+
+## UK finder
+
+- Crash stars: Euro NCAP, from its own releases, press reports and Wikipedia. Tests from 2019 or earlier are expired, so the score takes 20 points off. Cars with conflicting or no results are not ranked.
+- Fuel: official WLTP figures, mostly VCA data of September 2026 through UK Motoring. Where petrol and hybrid versions are both known, the sums use the petrol figure.
+- Petrol: 148.3 pence a litre, UK average on 21 December 2026.
+- Costs: UK averages for every car. Insurance 562 pounds a year, servicing and repairs 500 pounds a year, two MOT tests, 2026/27 car tax.
