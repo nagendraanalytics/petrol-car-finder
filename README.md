@@ -1,2 +1,28 @@
-# petrol-car-finder
-petrol-car-finder
+# Petrol car finder
+
+A one-page app that ranks petrol cars sold in India under ₹30 lakh by safety, running cost, price, power and what's inside. It has no server and no database.
+
+## Run it in Codespaces
+
+1. On the repository page, choose **Code**, then **Codespaces**, then **Create codespace on main**.
+2. The app builds and starts by itself on port 8000, and a preview opens.
+
+## Put it live with GitHub Pages
+
+1. Open **Settings**, then **Pages**.
+2. Under **Source**, choose **Deploy from a branch**.
+3. Choose `main` and `/ (root)`, then **Save**.
+
+## Change it
+
+- `src/data.json` holds the cars, trims and estimates.
+- `src/template.html` holds the page and its code.
+- Run `python3 build.py` after any change, then commit `index.html` too. Pages serves that file.
+
+## Data and credit
+
+The LICENSE file covers the code only. The data has its own terms:
+
+- Prices, trims and features: Data: [VariantWise](https://variantwise.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted. Keep this credit.
+- Crash results: Bharat NCAP and Global NCAP. Body shell: Global NCAP, as reported by Autocar India.
+- Mileage, fuel and maintenance costs are estimates, not quotes. Prices are from December 2026.

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petrol car finder</title>
+<meta name="claude:search" content="A working prototype of a car finder app for petrol cars sold in India under 30 lakh rupees. Set a budget, gearbox, seats and must-have cabin features, weigh five priorities with sliders, and the ranked list updates live. Each car opens to a drawn top view of its cabin, with features, boot space, crash stars and body shell result. Up to three cars can be compared side by side. It also works out monthly fuel cost and 5-year maintenance and shows which version of each car was crash tested. Teal and white, phone first.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1719);--ink:light-dark(#10201f,#e9f1f0);--soft:light-dark(#4d5f5e,#a3b6b5);--line:light-dark(#d5dedd,#28403f);--fill:light-dark(#eef3f2,#142729);--petrol:#00545c;--mark:light-dark(#00616a,#63c7cd);--hot:light-dark(#c93315,#ff8262);--seat:light-dark(#c9a27c,#a47c57);--floor:light-dark(#e3e9e8,#1c3335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Semi Condensed",Figtree,sans-serif;font-weight:700;line-height:1.08;margin:0}
+p{margin:0}small{font-size:14px;color:var(--soft)}a{color:var(--mark)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button,select,input[type=search]{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--mark);display:block}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--petrol);color:#fff;padding:22px max(16px,calc((100vw - 1200px)/2)) 18px}
+header h1{font-size:clamp(32px,5vw,44px)}
+.top{display:grid;gap:14px 32px;margin-top:14px}
+.top label,.top legend{font-weight:600;padding:0}
+.top output{font:700 26px/1 "Saira Semi Condensed",sans-serif;float:right}
+.top input{accent-color:#fff}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border:1px solid #ffffff80;border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;color:#fff;font-weight:600;padding:0 6px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--petrol)}
+.seg button:focus-visible{outline-color:#fff;outline-offset:-4px}
+@media(min-width:640px){.top{grid-template-columns:1fr 1fr}}
+</style>
+<header>
+<h1>Petrol car finder</h1>
+<div class="top">
+<div><label for="budget">Budget up to</label><output id="budgetOut" for="budget"></output><input id="budget" type="range" min="4" max="30" step="0.5"></div>
+<fieldset><legend>Gearbox</legend><div class="seg" id="gear"><button type="button" data-g="any">Any</button><button type="button" data-g="man">Manual</button><button type="button" data-g="auto">Automatic</button></div></fieldset>
+</div>
+</header>
+<style>
+main{max-width:1232px;margin:auto;padding:0 16px 120px}
+aside details{border-bottom:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:6px}
+details[open]>summary::after{transform:rotate(225deg)}
+summary small{font-weight:500}
+.sl{display:grid;grid-template-columns:7.6em 1fr 3em;align-items:center;gap:10px}.sl output{text-align:right;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}
+.chips button{border-radius:22px;font-size:15px;min-height:44px}
+.chips button[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:var(--bg);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.two label{font-size:14px;font-weight:600}.two select{width:100%;margin-top:4px;padding:0 8px}
+.full{grid-column:1/-1}.two input{width:100%;margin-top:4px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+.quick{margin-bottom:6px;padding-top:2px}
+@media(min-width:960px){main{display:grid;grid-template-columns:330px 1fr;gap:0 44px;align-items:start}aside{padding-top:10px}}
+</style>
+<main>
+<aside>
+<details id="dPri"><summary>What matters to you</summary>
+<div class="chips quick" id="presets"></div><div id="sliders"></div>
+<p style="padding-bottom:14px"><small>Shares always add up to 100%.</small></p></details>
+<details id="dFuel"><summary>Fuel and maintenance <small id="fuelNow"></small></summary>
+<div class="two"><label for="kmm">Km a month<input id="kmm" type="number" inputmode="numeric" min="0" max="20000" step="50"></label>
+<label for="ppl">Petrol, ₹ a litre<input id="ppl" type="number" inputmode="decimal" min="1" max="500" step="0.01"></label>
+<label class="full" for="city">Use a city price<select id="city"><option value="">My own price</option><option value="111.68">Bengaluru, ₹111.68</option><option value="102.12">Delhi, ₹102.12</option><option value="111.21">Mumbai, ₹111.21</option><option value="107.76">Chennai, ₹107.76</option></select></label></div>
+<p style="padding-bottom:14px"><small>City prices from late December 2026. Km a month also sets how many services and tyres you need.</small></p></details>
+<details id="dIn"><summary>Must have inside <small id="inCount"></small></summary><div class="chips" id="feats"></div></details>
+<details id="dMore"><summary>Body, seats and safety <small id="moreCount"></small></summary>
+<div class="two"><label class="full" for="q">Search by name<input id="q" type="search" placeholder="Dzire, Creta, Tata" autocomplete="off"></label>
+<label for="body">Body type<select id="body"></select></label>
+<label for="seats">Seats<select id="seats"><option value="0">Any</option><option value="5">5 or more</option><option value="6">6 or more</option></select></label>
+<label for="stars" class="full">Crash stars<select id="stars"><option value="0">Any</option><option value="3">3 or more</option><option value="4">4 or more</option><option value="5">5 only</option></select></label>
+<label for="cur" class="full">Which version was tested<select id="cur"><option value="0">Any</option><option value="1">The version on sale now</option></select></label></div></details>
+</aside>
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:20px 0 8px}.head h2{font-size:26px;flex:1 1 auto}
+.head button{border:0;background:none;text-decoration:underline;color:var(--mark);padding:0;font-weight:600}
+.sort{display:flex;align-items:center;gap:10px;font-weight:600;padding-bottom:14px}.sort select{flex:0 1 220px}
+.old{color:var(--soft);font-size:14px}
+.mil{display:grid;grid-template-columns:5.5em 1fr;gap:8px 10px;align-items:center;margin:14px 0 0}.mil b{display:block;background:var(--mark);color:var(--bg);border-radius:5px;padding:4px 8px;white-space:nowrap;font-size:15px}.up>div{display:flex;flex-direction:column;gap:2px}.up b{height:8px;padding:0;border-radius:4px}.up>span{align-self:start}
+.mil b.c{background:var(--fill);color:var(--ink)}
+ol{list-style:none;margin:0;padding:0}
+li.car{display:grid;grid-template-columns:58px 1fr auto;gap:4px 14px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.pt{font:700 34px/1 "Saira Semi Condensed",sans-serif;color:var(--mark);padding-top:2px}.pt small{display:block;font:500 13px/1.3 Figtree,sans-serif}
+.car h3{font-size:21px}.car .open{all:unset;cursor:pointer;display:block;min-height:44px}.car .open:focus-visible{outline:3px solid var(--hot);outline-offset:4px}
+.open:hover h3{text-decoration:underline}
+.pr{text-align:right;font-weight:700;white-space:nowrap;font-size:17px}
+.parts{grid-column:2/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:13px;color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-bottom:3px}.bar i{display:block;height:100%;background:var(--mark)}
+.care{grid-column:2/-1;font-size:15px}
+.act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.act button{font-size:15px;min-height:44px;font-weight:600}.act button[aria-pressed=true]{background:var(--mark);color:var(--bg);border-color:var(--mark)}
+.bad{color:var(--hot);font-weight:600}
+.un{padding:26px 0 0}.un h2{font-size:22px}.un li{display:flex;gap:12px;border-top:1px solid var(--line)}.un li button{flex:1;border:0;background:none;text-align:left;padding:10px 0;border-radius:0}.un li b{display:block}.un li .pr{padding-top:10px}.un li .pt{padding-top:14px;width:46px;font-size:28px;color:var(--soft)}
+.none{padding:28px 0;border-top:1px solid var(--line)}
+footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p+p{margin-top:8px}
+@media(max-width:480px){li.car{grid-template-columns:46px 1fr auto;column-gap:10px}.pt{font-size:28px}.car h3{font-size:19px}.parts,.care{grid-column:1/-1}.parts{margin-top:4px}.act{grid-column:1/-1}}
+</style>
+<section>
+<div class="head"><h2 id="count" aria-live="polite"></h2><button type="button" id="reset">Reset</button></div>
+<label class="sort" for="sort">Sort by<select id="sort"><option value="score">Best score</option><option value="fuel">Lowest fuel cost</option><option value="care">Lowest maintenance</option><option value="own">Lowest fuel + maintenance</option><option value="safe">Best crash result</option><option value="price">Lowest price</option></select></label>
+<ol id="list"></ol>
+<div class="un" id="un" hidden><h2>Not ranked</h2><p><small>No crash test covers the car on sale now, or no mileage figure exists. The number is their score without safety, so don't compare it with the list above.</small></p><ol id="unlist" style="margin-top:12px"></ol></div>
+<footer>
+<p>Prices are ex-showroom, December 2026. Mileage is an estimate: the claimed figure cut by about a third, to match real driving. Fuel cost uses that estimate. Figures marked rough come from listing sites or a sister car with the same engine.</p>
+<p>Crash status was checked against lists of every Bharat NCAP and Global NCAP result, read in November 2026. Results for older versions are shown but never scored.</p>
+<p>Maintenance is an estimate: scheduled service, tyres, one battery and front brake pads. Service costs are grouped by brand and engine from published figures, and tyre prices are mid-range for the wheel size. Ask a dealer for a quote before you buy.</p>
+<p>Points for inside the car count listed features. They don't measure material quality, noise or seat comfort.</p>
+<p>Prices, trims and features: <a href="https://variantwise.com">Data: VariantWise (variantwise.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Crash results: Bharat NCAP and Global NCAP. Body shell: Global NCAP, as reported by Autocar India.</p>
+</footer>
+</section>
+</main>
+<style>
+#tray{position:fixed;inset:auto 0 0;background:var(--petrol);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;z-index:2}
+#tray button{background:#fff;color:var(--petrol);border:0;font-weight:700}#tray #clr{background:none;color:#fff;text-decoration:underline;padding:0 4px}
+dialog{border:0;padding:0;width:min(760px,100%);max-width:100%;max-height:100dvh;height:auto;background:var(--bg);color:var(--ink);border-radius:14px}
+dialog::backdrop{background:#001a1dcc}
+@media(max-width:700px){dialog{height:100dvh;border-radius:0;margin:0}}
+.bartop{position:sticky;top:0;background:var(--petrol);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:1}.bartop h2{font-size:25px;flex:1}.bartop button{background:none;border-color:#ffffff80;color:#fff;font-weight:600}
+.in{padding:16px}.in h3{font-size:21px;margin:26px 0 8px}
+.in>select{width:100%;margin-top:4px}
+.cab{background:var(--floor);border-radius:12px;padding:10px;margin-top:12px}.cab svg{display:block;width:100%;height:auto;max-height:330px}
+svg text{font:600 18px Figtree,sans-serif;fill:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 18px;margin:0}.kv dt{font-size:14px;color:var(--soft)}.kv dd{margin:0;font-weight:700;font-size:18px;line-height:1.25}
+.fl{columns:2;column-gap:22px;padding:0;margin:0;list-style:none}.fl li{break-inside:avoid;padding:5px 0 5px 24px;position:relative;line-height:1.35}
+.fl li::before{content:"";position:absolute;left:3px;top:9px;width:6px;height:11px;border:solid var(--mark);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.fl .no{color:var(--soft)}.fl .no::before{width:11px;height:0;top:15px;left:2px;border-width:0 0 2px;border-color:var(--soft);transform:none}
+@media(max-width:380px){.fl{columns:1}}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;font:700 17px/1.15 "Saira Semi Condensed",sans-serif}tbody th{font-weight:500;color:var(--soft);width:27%}td.best{font-weight:700;color:var(--mark)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:9px 5px}}
+</style>
+<div id="tray" hidden><span id="trayT"></span><button type="button" id="cmp">Compare</button><button type="button" id="clr">Clear</button></div>
+<dialog id="dlg" aria-labelledby="dT"><div class="bartop"><h2 id="dT"></h2><button type="button" id="dX">Close</button></div><div class="in" id="dB"></div></dialog>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// variant row: car, engine, trim, gearbox, price, feature mask, screen, speakers, sunroof, airbags, est. km/l, claimed km/l, level 2 driver assistance, rough-mileage note, wheel size, maintenance group (index into D.mg)
+// car.cs: 0 current version tested, 1 tested before latest update, 2 older version only, 3 never tested
+const [CAR,ENG,TRIM,GEAR,PRICE,MASK,SCR,SPK,SUN,AIR,KM,CLAIM,ADAS,ROUGH,WHEEL,MG]=[...Array(16).keys()];
+const PARTS=[['safe','Safety'],['run','Running cost'],['price','Price'],['perf','Power'],['in','Inside']];
+const PRE={Balanced:[30,25,20,10,15],Family:[40,15,15,5,25],City:[25,35,30,5,5],Driver:[20,10,10,45,15]};
+const F=D.feat,GN={'Torque converter':'Automatic (torque converter)',AMT:'Automatic (AMT)',CVT:'Automatic (CVT)',DCT:'Automatic (DCT)',iMT:'Clutchless manual (iMT)',Manual:'Manual'};
+const base=()=>({budget:15,gear:'any',w:[...PRE.Balanced],must:0,body:'',seats:0,stars:0,q:'',cur:0,kmm:1000,ppl:111.68,sort:'score',cmp:[],open:null});
+let S=base();
+const KEY='petrol-finder-1',okState=o=>o&&typeof o==='object'&&Array.isArray(o.w)&&o.w.length===5;
+const cl=x=>Math.max(0,Math.min(100,x)),bits=m=>{let n=0;while(m){n+=m&1;m>>=1}return n};
+const auto=g=>g!=='Manual'&&g!=='iMT',rs=p=>'₹'+p.toFixed(2)+' lakh';
+function parts(v){const c=D.cars[v[CAR]],e=D.eng[v[ENG]];return[
+ c.st==null||c.ch==null?null:cl(70*c.st/5+30*c.ch/49),
+ v[KM]?cl((1/8-1/v[KM])/(1/8-1/20)*100):null,
+ cl(Math.log(30/v[PRICE])/Math.log(30/3.5)*100),
+ cl(Math.log(e[2]/65)/Math.log(200/65)*100),
+ bits(v[MASK])/F.length*100]}
+D.vars.forEach(v=>v.p=parts(v));
+function score(v){const t=S.w.reduce((a,b)=>a+b,0);if(!t||v.p[0]==null||v.p[1]==null)return null;return v.p.reduce((a,x,i)=>a+x*S.w[i],0)/t}
+function fits(v){const c=D.cars[v[CAR]];return v[PRICE]<=S.budget&&(S.gear==='any'||auto(v[GEAR])===(S.gear==='auto'))&&(v[MASK]&S.must)===S.must&&(!S.body||c.b===S.body)&&c.s>=S.seats&&(!S.stars||(c.st||0)>=S.stars)&&(!S.cur||c.cs===0)&&(!S.q||c.n.toLowerCase().includes(S.q.toLowerCase().trim()))}
+function pick(){const m=new Map;D.vars.forEach((v,i)=>{if(!fits(v))return;const s=score(v),o=m.get(v[CAR]);const k=S.sort==='price'?-v[PRICE]:S.sort==='fuel'?(v[KM]||0)*1000-v[PRICE]:S.sort==='care'?-(careT(v)??1e9)-v[PRICE]:S.sort==='own'?-(own(v)??1e9)-v[PRICE]:s??part(v)??-v[PRICE];
+  if(!o||(s!=null&&o.s==null)||((s==null)===(o.s==null)&&k>o.k+1e-9))m.set(v[CAR],{i,s,k})});
+ const a=[...m.values()],V=x=>D.vars[x.i],by={score:x=>-(x.s??part(V(x))??-1),fuel:x=>fuel(V(x))??1e9,care:x=>careT(V(x))??1e9,own:x=>own(V(x))??1e9,price:x=>V(x)[PRICE],safe:x=>-(V(x).p[0]??-1)}[S.sort],so=(x,y)=>by(x)-by(y)||(y.s||0)-(x.s||0);
+ return[a.filter(x=>x.s!=null).sort(so),a.filter(x=>x.s==null).sort(so)]}
+const part=v=>{const t=S.w.reduce((a,b,i)=>i?a+b:a,0);return!t||v.p[1]==null?null:v.p.reduce((a,x,i)=>i?a+x*S.w[i]:a,0)/t};
+const fuel=v=>v[KM]?S.kmm/v[KM]*S.ppl:null,inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+// D.mg row: name, 5 yearly services, low, high, sources, km between services
+const care=v=>{const g=D.mg[v[MG]],c=D.cars[v[CAR]];if(!g)return null;const km=S.kmm*60,visits=Math.max(5,km/g[5]),sets=Math.floor(km/45000),
+ a=[['Service',g[1]*visits/5,`about ${Math.round(visits)} visits`],['Tyres',4*D.ty[v[WHEEL]]*sets,sets?`${sets} set${sets>1?'s':''}, ${v[WHEEL]}-inch`:'not due yet'],['Battery',c.bat,'one'],['Brake pads',c.pad*Math.floor(km/40000),km>=40000?'front':'not due yet']];
+ return{a,t:a.reduce((x,y)=>x+y[1],0),g}},careT=v=>care(v)?.t??null,own=v=>v[KM]&&careT(v)!=null?fuel(v)*60+careT(v):null,near=x=>'₹'+(Math.round(x/1000)*1000).toLocaleString('en-IN');
+const crash=c=>c.cs===3?'Never crash tested':c.cs===2?'Older version: '+c.cn:c.cs===1?stars(c)+', tested before the latest update':stars(c)+' for the version on sale';
+const stars=c=>c.st==null?'No crash result':c.st+(c.st===1?' star':' stars');
+const shellBad=c=>/^Unstable|footwell unstable/.test(c.sh);
+function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,open:null}))}catch{}}
+function list(){
+ const [r,u]=pick(),n=r.length+u.length;
+ $('count').textContent=n?(r.length?r.length+(r.length===1?' car ranked':' cars ranked'):'No ranked cars'):'No cars fit';
+ $('list').innerHTML=r.map(({i,s})=>{const v=D.vars[i],c=D.cars[v[CAR]],on=S.cmp.includes(i);return `<li class="car"><div class="pt">${Math.round(s)}<small>of 100</small></div><button type="button" class="open" data-o="${i}"><h3>${esc(c.n)}</h3><small>${esc(v[TRIM])}, ${auto(v[GEAR])?'automatic':'manual'}. ${stars(c)}, about ${v[KM].toFixed(1)} km/l${v[ROUGH]?' (rough)':''}</small></button><div class="pr">${rs(v[PRICE])}<br><small>${inr(fuel(v))} fuel a month</small></div><div class="care">${careT(v)==null?'No maintenance estimate':`5-year maintenance about <b>${near(careT(v))}</b>`}</div><div class="parts">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]}</div>`).join('')}</div><div class="act"><button type="button" data-o="${i}">See inside</button><button type="button" data-c="${i}" aria-pressed="${on}">${on?'Added':'Compare'}</button>${shellBad(c)?`<span class="bad">Body shell: ${esc(c.sh.toLowerCase())}</span>`:''}${c.cs===1?'<span class="old">Tested before its latest update</span>':''}</div></li>`}).join('')||`<li class="none">${S.w.some(x=>x)?(n?'The cars that fit are missing data, so they are listed below.':'Raise the budget or remove a must-have to see cars.'):'Move at least one priority above zero to rank cars.'}</li>`;
+ $('un').hidden=!u.length;
+ $('unlist').innerHTML=u.map(({i})=>{const v=D.vars[i],c=D.cars[v[CAR]],q=part(v);return `<li><div class="pt">${q==null?'–':Math.round(q)}</div><button type="button" data-o="${i}"><b>${esc(c.n)}</b><small>${esc(v[TRIM])}. ${esc(crash(c))}${v[KM]?'':'. No mileage figure'}</small></button><div class="pr">${rs(v[PRICE])}${v[KM]?`<br><small>${inr(fuel(v))} fuel</small>`:''}</div></li>`}).join('');
+ $('tray').hidden=!S.cmp.length;$('trayT').textContent=S.cmp.length+' of 3 picked';$('cmp').disabled=S.cmp.length<2;$('cmp').style.opacity=S.cmp.length<2?.5:1;
+ save()}
+function ctl(){
+ $('budget').value=S.budget;$('budgetOut').textContent='₹'+S.budget+' lakh';$('budget').setAttribute('aria-valuetext',S.budget+' lakh rupees');
+ document.querySelectorAll('#gear button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===S.gear));
+ const t=S.w.reduce((a,b)=>a+b,0)||1;PARTS.forEach((p,i)=>{$('w-'+p[0]).value=S.w[i];$('o-'+p[0]).textContent=Math.round(S.w[i]/t*100)+'%'});
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',PRE[b.dataset.p].join()===S.w.join()));
+ document.querySelectorAll('#feats button').forEach(b=>b.setAttribute('aria-pressed',!!(S.must>>b.dataset.f&1)));
+ const n=bits(S.must),m=!!S.body+!!S.seats+!!S.stars+!!S.q+!!S.cur;$('fuelNow').textContent=S.kmm.toLocaleString('en-IN')+' km a month';$('city').value=[...$('city').options].some(o=>+o.value===S.ppl)?String(S.ppl):'';for(const k of['kmm','ppl'])if(document.activeElement!==$(k))$(k).value=S[k];$('inCount').textContent=n?n+' chosen':'';$('moreCount').textContent=m?m+' set':'';
+ for(const k of['body','seats','stars','q','cur','sort'])if($(k).value!==String(S[k]))$(k).value=S[k]}
+const go=()=>{ctl();list()};
+// top view of the cabin; front of the car is on the left
+function cabin(v){const c=D.cars[v[CAR]],has=k=>v[MASK]>>F.findIndex(f=>f[0]===k)&1,rows=c.s>=6?3:2,W=520;
+ const seat=(x,y,h,w=46)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="var(--seat)"/><rect x="${x+w-9}" y="${y}" width="13" height="${h}" rx="6" fill="var(--seat)" stroke="var(--ink)" stroke-opacity=".35"/>`;
+ const vent=(x,y)=>[0,1,2].map(k=>`<path d="M${x+9+k*9} ${y+12}v26" stroke="var(--mark)" stroke-width="3" stroke-linecap="round"/>`).join('');
+ const sl=v[SCR]?Math.max(26,v[SCR]*5.2):0,fx=165,r2=rows===3?258:285,r3=342;let o='';
+ o+=`<path d="M60 30Q22 105 60 180L${W-52} 180Q${W-22} 178 ${W-20} 150V60Q${W-22} 32 ${W-52} 30Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ o+=`<path d="M78 36Q50 105 78 174L104 170Q88 105 104 40Z" fill="var(--petrol)"/>`;
+ if(v[SCR])o+=`<rect x="88" y="${105-sl/2}" width="10" height="${sl}" rx="3" fill="#7fe3e8" stroke="var(--ink)"/>`;
+ o+=`<circle cx="122" cy="67" r="16" fill="none" stroke="var(--ink)" stroke-width="5"/>`;
+ if(has('hud'))o+=`<path d="M62 58h12v18h-12z" fill="var(--hot)"/>`;
+ o+=`<rect x="118" y="98" width="64" height="14" rx="5" fill="var(--floor)" stroke="var(--ink)" stroke-opacity=".4"/>`;
+ if(has('chg'))o+=`<rect x="122" y="99.500" width="20" height="11" rx="3" fill="var(--hot)"/>`;
+ o+=seat(fx,44,50)+seat(fx,116,50);if(has('vent'))o+=vent(fx,44)+vent(fx,116);
+ if(c.s===4)o+=seat(r2,44,50)+seat(r2,116,50);
+ else if(c.s===6)o+=seat(r2,44,50)+seat(r2,116,50);
+ else{o+=seat(r2,42,126);if(has('arm'))o+=`<rect x="${r2+4}" y="96" width="34" height="18" rx="5" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".5"/>`}
+ if(rows===3)o+=seat(r3,46,118,40);
+ const bx=rows===3?406:350;
+ if(v[SUN])o+=`<rect x="${fx+4}" y="54" width="${v[SUN]===2?r2-fx+34:52}" height="102" rx="10" fill="#8fd8e0" fill-opacity=".28" stroke="var(--mark)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ o+=`<text x="${(bx+W-24)/2}" y="101" text-anchor="middle">Boot</text><text x="${(bx+W-24)/2}" y="123" text-anchor="middle">${c.boot?c.boot+' L':'size n/a'}</text>`;
+ const L=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+ o+=L(126,16,v[SCR]?v[SCR]+'-inch screen':'No screen')+(v[SUN]?L(320,16,v[SUN]===2?'Panoramic sunroof':'Sunroof'):L(320,16,'No sunroof'))+L(138,205,has('chg')?'Wireless charger':'No wireless charger')+L(340,205,has('vent')?'Cooled front seats':'Standard front seats');
+ return `<svg viewBox="34 -4 478 218" role="img" aria-label="Top view of the cabin: ${c.s} seats, ${v[SCR]?v[SCR]+' inch screen':'no screen'}, ${v[SUN]?(v[SUN]===2?'panoramic sunroof':'sunroof'):'no sunroof'}, boot ${c.boot?c.boot+' litres':'size not listed'}">${o}</svg>`}
+const kv=a=>`<dl class="kv">${a.map(([k,x])=>`<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
+function detail(i){const v=D.vars[i],c=D.cars[v[CAR]],e=D.eng[v[ENG]],s=score(v),sib=D.vars.map((x,k)=>[x,k]).filter(([x])=>x[CAR]===v[CAR]).sort((a,b)=>a[0][PRICE]-b[0][PRICE]);
+ S.open=i;$('dT').textContent=c.n;
+ $('dB').innerHTML=`<label for="trim"><b>Trim and engine</b></label><select id="trim">${sib.map(([x,k])=>`<option value="${k}"${k===i?' selected':''}>${rs(x[PRICE])}: ${esc(x[TRIM])}, ${esc(D.eng[x[ENG]][0])}, ${x[GEAR]}</option>`).join('')}</select>
+<h3>Inside the car</h3><div class="cab">${cabin(v)}</div><p><small>Drawn from listed features. Seat shapes and spacing are not to scale.</small></p>
+<ul class="fl" style="margin-top:12px">${F.map((f,k)=>[v[MASK]>>k&1,f[1]]).sort((a,b)=>b[0]-a[0]).map(([y,t])=>`<li class="${y?'':'no'}">${y?'':'<span style="position:absolute;clip-path:inset(50%)">Not included: </span>'}${t}</li>`).join('')}</ul>
+<h3>Space</h3>${kv([['Seats',c.s],['Boot',c.boot?c.boot+' litres':'Not listed'],['Wheelbase',c.wb?(c.wb/1000).toFixed(2)+' m':'Not listed'],['Length',c.len?(c.len/1000).toFixed(2)+' m':'Not listed']])}
+<h3>Safety</h3>${kv([['Crash result',stars(c)],['What it covers',['Version on sale now','Tested before its latest update','Older version only','Never tested'][c.cs]],['Child score',c.ch==null?'None':c.ch+' of 49'],['Body shell',`<span class="${shellBad(c)?'bad':''}">${esc(c.sh)}</span>`],['Airbags',v[AIR]],['Level 2 driver assistance',v[ADAS]?'Yes':'No']])}<p style="margin-top:8px"><small>${c.st==null?'':'Tested by '+esc(c.by)+'. '}${c.cn?esc(c.cs===2?'Older result, not scored: '+c.cn:c.cn)+'. ':''}${c.sh==='Not published'?'No body shell verdict found, which is not a bad result.':'The body shell verdict is from Global NCAP and is not part of the score.'}</small></p>
+<h3>Engine</h3>${kv([['Engine',esc(e[0])],['Size',e[1]+' cc'+(e[4]?', turbo':'')],['Power',e[2]+' PS'],['Pulling power',e[3]+' Nm'],['Gearbox',GN[v[GEAR]]]])}
+${v[KM]?`<h3>Mileage and fuel cost</h3><div class="mil">${v[CLAIM]?`Claimed<div><b class="c" style="width:${Math.min(100,v[CLAIM]/27*100)}%">${v[CLAIM]} km/l</b></div>`:''}Likely<div><b style="width:${Math.max(26,v[KM]/27*100)}%">${v[KM].toFixed(1)} km/l</b></div></div>${v[ROUGH]?`<p style="margin-top:8px"><small>Rough figure. ${esc(v[ROUGH])}</small></p>`:''}<div style="margin-top:14px">${kv([['Fuel a month',inr(fuel(v))],['Fuel a year',inr(fuel(v)*12)],['Fuel over 5 years',inr(fuel(v)*60)]])}</div><p style="margin-top:8px"><small>At ${S.kmm.toLocaleString('en-IN')} km a month and ₹${S.ppl} a litre.</small></p>`:'<p style="margin-top:14px">No mileage figure found, so fuel cost can\'t be worked out.</p>'}
+${(m=>m?`<h3>5-year maintenance: about ${near(m.t)}</h3><div class="mil up">${m.a.map(([k,x,t])=>`<span>${k}</span><div><b style="width:${x/Math.max(...m.a.map(y=>y[1]))*100}%"></b><span>${x?near(x):'₹0'} <small>${t}</small></span></div>`).join('')}</div>${v[KM]?`<div style="margin-top:16px">${kv([['Maintenance a year',near(m.t/5)],['Fuel + maintenance, 5 years',near(own(v))]])}</div>`:''}<p style="margin-top:8px"><small>At ${S.kmm.toLocaleString('en-IN')} km a month, serviced at least once a year. ${m.g[4]>1&&m.g[2]!==m.g[3]?`Published service figures for this group (${esc(m.g[0])}) run from ${inr(m.g[2])} to ${inr(m.g[3])} for 5 visits.`:`Service is based on one published figure (${esc(m.g[0])}), so treat it as rough.`} Insurance, repairs and accident damage are not included.</small></p>`:'<h3>5-year maintenance</h3><p>No published service cost found for this car.</p>')(care(v))}
+<h3>Your score${s==null?'':': '+Math.round(s)+' of 100'}</h3>${s==null?`<p>${part(v)==null?'Not ranked, because the mileage figure is missing.':'Not ranked. Without safety, it scores '+Math.round(part(v))+' of 100.'}</p>`:`<div class="parts" style="font-size:14px">${PARTS.map((p,k)=>`<div><div class="bar"><i style="width:${v.p[k].toFixed(0)}%"></i></div>${p[1]} <b>${Math.round(v.p[k])}</b></div>`).join('')}</div>`}
+<p style="margin-top:22px"><a href="${esc(c.u)}" target="_blank" rel="noopener">Full trim list on VariantWise</a></p>`;
+ $('trim').onchange=ev=>{detail(+ev.target.value);$('trim').focus()};show()}
+function compare(){const vs=S.cmp.map(i=>D.vars[i]),C=vs.map(v=>D.cars[v[CAR]]);S.open='cmp';$('dT').textContent='Compare';
+ const row=(t,a,f=x=>x,dir=0)=>{const n=a.filter(x=>x!=null&&x!==0),b=dir&&n.length>1?(dir>0?Math.max(...n):Math.min(...n)):null,tie=b!=null&&n.every(x=>x===b);return `<tr><th scope="row">${t}</th>${a.map(x=>`<td class="${b!=null&&!tie&&x===b?'best':''}">${x==null||x===0&&dir?'No figure':f(x)}</td>`).join('')}</tr>`};
+ const sc=vs.map(score);
+ $('dB').innerHTML=`<table><thead><tr><td></td>${vs.map((v,k)=>`<th scope="col">${esc(C[k].n)}<br><small>${esc(v[TRIM])}</small></th>`).join('')}</tr></thead><tbody>${[
+ row('Your score',sc,x=>Math.round(x),1),row('Price',vs.map(v=>v[PRICE]),rs,-1),row('Crash stars',C.map(c=>c.st),x=>x,1),row('Crash test covers',C.map(c=>['Version on sale','Before latest update','Older version only','Never tested'][c.cs])),row('Body shell',C.map(c=>esc(c.sh))),row('Likely mileage',vs.map(v=>v[KM]),x=>x.toFixed(1)+' km/l',1),row('Fuel a month',vs.map(fuel),inr,-1),row('5-year maintenance',vs.map(careT),near,-1),row('Fuel + maintenance, 5 years',vs.map(own),near,-1),row('Power',vs.map(v=>D.eng[v[ENG]][2]),x=>x+' PS',1),row('Gearbox',vs.map(v=>v[GEAR])),row('Seats',C.map(c=>c.s)),row('Boot',C.map(c=>c.boot),x=>x+' L',1),row('Screen',vs.map(v=>v[SCR]?v[SCR]+' inch':'None')),row('Sunroof',vs.map(v=>['None','Single','Panoramic'][v[SUN]])),row('Features inside',vs.map(v=>bits(v[MASK])),x=>x+' of '+F.length,1),
+ ...F.map((f,k)=>['scr','sun'].includes(f[0])?'':row(f[1],vs.map(v=>v[MASK]>>k&1?'Yes':'No')))].join('')}</tbody></table>`;show()}
+function show(){const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.style.overflow='hidden'}
+$('dlg').addEventListener('close',()=>{S.open=null;document.documentElement.style.overflow=''});
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('dX').onclick=()=>$('dlg').close();
+$('sliders').innerHTML=PARTS.map((p,i)=>`<div class="sl"><label for="w-${p[0]}">${p[1]}</label><input type="range" id="w-${p[0]}" data-w="${i}" min="0" max="60" step="5"><output id="o-${p[0]}" for="w-${p[0]}"></output></div>`).join('');
+$('presets').innerHTML=Object.keys(PRE).map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
+$('feats').innerHTML=F.map((f,i)=>`<button type="button" data-f="${i}">${f[1]}</button>`).join('');
+$('body').innerHTML='<option value="">Any</option>'+[...new Set(D.cars.map(c=>c.b))].sort().map(b=>`<option>${esc(b)}</option>`).join('');
+$('budget').oninput=e=>{S.budget=+e.target.value;go()};
+$('gear').onclick=e=>{const g=e.target.dataset.g;if(g){S.gear=g;go()}};
+$('sliders').oninput=e=>{S.w[e.target.dataset.w]=+e.target.value;go()};
+$('presets').onclick=e=>{const p=e.target.dataset.p;if(p){S.w=[...PRE[p]];go()}};
+$('feats').onclick=e=>{const f=e.target.dataset.f;if(f){S.must^=1<<f;go()}};
+$('body').onchange=e=>{S.body=e.target.value;go()};$('seats').onchange=e=>{S.seats=+e.target.value;go()};$('stars').onchange=e=>{S.stars=+e.target.value;go()};$('q').oninput=e=>{S.q=e.target.value;go()};
+$('cur').onchange=e=>{S.cur=+e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
+const num=(k,lo,hi)=>$(k).oninput=e=>{const x=parseFloat(e.target.value);if(x>=lo&&x<=hi){S[k]=x;go()}};num('kmm',0,20000);num('ppl',1,500);for(const k of['kmm','ppl'])$(k).onblur=()=>ctl();
+$('city').onchange=e=>{if(e.target.value){S.ppl=+e.target.value;go()}else $('ppl').focus()};
+$('reset').onclick=()=>{S={...base(),cmp:S.cmp,kmm:S.kmm,ppl:S.ppl};go()};
+const tap=e=>{const b=e.target.closest('[data-o],[data-c]');if(!b)return;if(b.dataset.o)return detail(+b.dataset.o);const i=+b.dataset.c;if(S.cmp.includes(i))S.cmp=S.cmp.filter(x=>x!==i);else if(S.cmp.length<3)S.cmp.push(i);else{$('trayT').textContent='Three is the limit';return}list();document.querySelector(`[data-c="${i}"]`)?.focus()};
+$('list').onclick=tap;$('unlist').onclick=tap;$('cmp').onclick=()=>S.cmp.length>1&&compare();$('clr').onclick=()=>{S.cmp=[];list()};
+const wide=matchMedia('(min-width:960px)').matches;$('dPri').open=$('dMore').open=wide;$('dIn').open=false;$('dFuel').open=wide;
+const start=h=>{let o=h;if(!okState(o))try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(okState(o)){S={...base(),...o,cmp:Array.isArray(o.cmp)?o.cmp:[]};S.cmp=S.cmp.filter(i=>D.vars[i])}const op=S.open;go();if(op==='cmp'&&S.cmp.length>1)compare();else if(typeof op==='number'&&D.vars[op])detail(op)};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
