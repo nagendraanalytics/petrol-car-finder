@@ -5,6 +5,7 @@
 <title>CarQ: compare petrol cars</title>
 <meta name="claude:search" content="CarQ, a working prototype of a car finder app for petrol cars sold in India under 30 lakh rupees. Set a budget, gearbox, seats and must-have cabin features, weigh five priorities with sliders, and the ranked list updates live. Each car opens to a drawn top view of its cabin, with features, boot space, crash stars and body shell result. Up to three cars can be compared side by side. It also works out monthly fuel cost, 5-year maintenance, insurance, on-road price in Bengaluru, Delhi, Mumbai and Chennai and a 5-year total and shows which version of each car was crash tested. Teal and white, phone first.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="alternate icon" href="icons/icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="CarQ"><meta name="theme-color" content="#00545c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1719);--ink:light-dark(#10201f,#e9f1f0);--soft:light-dark(#4d5f5e,#a3b6b5);--line:light-dark(#d5dedd,#28403f);--fill:light-dark(#eef3f2,#142729);--petrol:#00545c;--mark:light-dark(#00616a,#63c7cd);--hot:light-dark(#c93315,#ff8262);--seat:light-dark(#c9a27c,#a47c57);--floor:light-dark(#e3e9e8,#1c3335)}
@@ -24,7 +25,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--mark);displ
 <body>
 <style>
 header{background:var(--petrol);color:#fff;padding:22px max(16px,calc((100vw - 1200px)/2)) 18px}
-header h1{font-size:clamp(32px,5vw,44px)}header .tag{margin:2px 0 14px;font-size:16px}
+header h1{font-size:clamp(32px,5vw,44px)}header .logo{display:flex;align-items:center;gap:.04em}header .logo svg{height:.86em;width:auto;transform:translateY(.05em)}header .tag{margin:2px 0 14px;font-size:16px}
 .top{display:grid;gap:14px 32px;margin-top:14px}
 .top label,.top legend{font-weight:600;padding:0}
 .top output{font:700 26px/1 "Saira Semi Condensed",sans-serif;float:right}
@@ -38,7 +39,7 @@ fieldset{border:0;margin:0;padding:0}
 @media(min-width:640px){.top{grid-template-columns:1fr 1fr}}
 </style>
 <header>
-<h1>CarQ</h1><p class="tag">Compare petrol cars from five countries</p>
+<h1 class="logo" aria-label="CarQ"><span aria-hidden="true">Car</span><svg viewBox="112 104 284 290" aria-hidden="true"><circle cx="256" cy="248" r="118" fill="none" stroke="#fff" stroke-width="44"/><path d="M256 248 366 366" stroke="#ffb547" stroke-width="42" stroke-linecap="round"/><circle cx="256" cy="248" r="30" fill="#ffb547"/></svg></h1><p class="tag">Compare petrol cars from five countries</p>
 <label class="ctry" for="ctry">Country<select id="ctry"><option value="in">India</option><option value="us">USA</option><option value="uk">UK</option><option value="cn">China</option><option value="jp">Japan</option><option value="all">Global (all countries)</option></select></label>
 <div class="seg v2" id="view" role="group" aria-label="What to show"><button type="button" data-v="cars">Cars</button><button type="button" data-v="brands">Best brands</button></div>
 <div class="top" id="topIn">

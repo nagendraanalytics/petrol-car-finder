@@ -95,3 +95,7 @@ One rate on the whole ex-showroom price, petrol cars in a person's own name, che
 | Tamil Nadu | 12% to 5 lakh, 13% to 10, 18% to 20, 20% above | Rs 2,250 road safety tax |
 
 All add about Rs 1,500 for registration, number plate and FASTag. Rates are in `ROAD` in `src/template.html`.
+
+## Logo
+
+The Q is a speedometer with the needle as its tail. The files are in `icons/`; `icons/make_icons.py` draws them (needs Playwright).
