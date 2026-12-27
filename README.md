@@ -16,6 +16,7 @@ A one-page app that ranks petrol cars sold in India under ₹30 lakh by safety, 
 ## Change it
 
 - `src/data.json` holds the cars, trims and estimates.
+- `src/world.json` holds starting prices for the USA, UK, China, Japan and India, with the exchange rates used.
 - `src/template.html` holds the page and its code.
 - Run `python3 build.py` after any change, then commit `index.html` too. Pages serves that file.
 
@@ -28,3 +29,4 @@ The LICENSE file covers the code only. The data has its own terms:
 - Mileage, fuel, maintenance and insurance costs are estimates, not quotes. Prices are from December 2026.
 - Car photos: linked from Wikimedia Commons under Creative Commons licences or CC0. Each photo's author and licence is in the `ph` field of `src/data.json` and shown in the app. Keep these credits.
 - Pictures in `img/` are generic drawings for cars with no free photo. They don't show a real model.
+- Worldwide prices: Car Fact Sheet (USA), Auto Express and Carwow (UK), CARQUNO, Kakaku.com, car-repo.jp and other car sites (Japan), PyLab.me's Autohome data, CC BY 4.0 (China), and VariantWise, CC BY 4.0 (India). The data behind the China list was collected from Autohome, whose own terms may apply. Check each source's terms before commercial use.
