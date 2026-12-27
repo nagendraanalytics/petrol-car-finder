@@ -1,7 +1,7 @@
 {
  "name": "CarQ",
  "short_name": "CarQ",
- "description": "Compare petrol cars from five countries",
+ "description": "Find the petrol car that fits you",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
