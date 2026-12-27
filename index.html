@@ -243,7 +243,7 @@ const PARTS=[['safe','Safety'],['run','Running cost'],['price','Price'],['perf',
 const PRE={Balanced:[30,25,20,10,15],Family:[40,15,15,5,25],City:[25,35,30,5,5],Driver:[20,10,10,45,15]};
 const F=D.feat,GN={'Torque converter':'Automatic (torque converter)',AMT:'Automatic (AMT)',CVT:'Automatic (CVT)',DCT:'Automatic (DCT)',iMT:'Clutchless manual (iMT)',Manual:'Manual'};
 const base=()=>({budget:15,gear:'any',w:[...PRE.Balanced],must:0,body:'',seats:0,stars:0,q:'',cur:0,kmm:1000,ppl:111.68,sort:'score',cover:'zero',reg:'ka',basis:'ex',cmp:[],open:null,ctry:'in',us:{w:[40,30,30],gal:4.152,tax:0,ins:1,star:0,aw:0,cmp:[]},jp:{w:[40,30,30],gal:175,tax:0,ins:1,star:0,aw:0,cmp:[]},uk:{w:[40,30,30],gal:148.3,tax:0,ins:1,star:0,aw:0,cmp:[]},cn:{w:[40,30,30],gal:7.86,tax:0,ins:1,star:0,aw:0,cmp:[]},view:'cars',bs:'score',bw:'Balanced',br:25});
-const ASK='';
+const ASK='https://petrol-car-finder.nagendra-analytics.workers.dev';
 let S=base();
 const KEY='petrol-finder-1',okState=o=>o&&typeof o==='object'&&Array.isArray(o.w)&&o.w.length===5;
 const cl=x=>Math.max(0,Math.min(100,x)),bits=m=>{let n=0;while(m){n+=m&1;m>>=1}return n};

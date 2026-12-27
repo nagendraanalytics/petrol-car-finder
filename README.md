@@ -109,5 +109,5 @@ The Q is a speedometer with the needle as its tail. The files are in `icons/`; `
 A question box for India, and an "Explain in plain words" button on comparisons. Claude turns the question into filters and words the reasons. The app does the filtering, scores and sums.
 
 - The Claude API key can't go in this public page, so `worker/` holds a small Cloudflare Worker that keeps it. Setup is in `worker/README.md`.
-- `ASK` in `src/template.html` is the Worker's address. While it is empty, the box and the button stay hidden.
+- `ASK` in `src/template.html` is the Worker's address. Set it to an empty string to hide the box and the button.
 - Text from Claude is dropped if it contains a number that is not in the figures it was given or in the question. Other mistakes are still possible, and the page says so.
