@@ -25,4 +25,4 @@ The LICENSE file covers the code only. The data has its own terms:
 
 - Prices, trims and features: Data: [VariantWise](https://variantwise.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted. Keep this credit.
 - Crash results: Bharat NCAP and Global NCAP. Body shell: Global NCAP, as reported by Autocar India.
-- Mileage, fuel and maintenance costs are estimates, not quotes. Prices are from December 2026.
+- Mileage, fuel, maintenance and insurance costs are estimates, not quotes. Prices are from December 2026.
