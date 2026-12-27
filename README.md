@@ -37,3 +37,11 @@ The LICENSE file covers the code only. The data has its own terms:
 - Safety awards: IIHS 2026 Top Safety Pick list.
 - Maintenance, tyres, repairs and insurance: AAA Your Driving Costs 2026, averages by size group.
 - Power and cabin features are not included for US cars yet.
+
+## Japan finder
+
+- Crash stars: JNCAP (NASVA), tests from 2020 on, collected from press and maker reports. Where only points were published, 4 stars is worked out and marked as such.
+- Fuel: official WLTC figure of each car's best version, from CarScale, December 2026. Where the cheapest version is petrol only, the 5-year total is a little low, and the app says so.
+- Petrol: 175 yen a litre, national average on 21 December 2026.
+- Tax, insurance, repairs: group averages from carinsurance.jp, with compulsory insurance at the November 2026 rate.
+- Not included yet: power and cabin features.
