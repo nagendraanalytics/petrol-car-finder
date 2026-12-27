@@ -1,6 +1,6 @@
 # CarQ
 
-A one-page app that ranks petrol cars sold in India under ₹30 lakh by safety, running cost, price, power and what's inside. It has no server and no database.
+A one-page app that ranks petrol cars sold in India under ₹30 lakh by safety, running cost, price, power and what's inside. The page itself needs no server or database. The optional question box uses a small server in `worker/`.
 
 ## Run it in Codespaces
 
@@ -103,3 +103,11 @@ The Q is a speedometer with the needle as its tail. The files are in `icons/`; `
 ## Share links
 
 `#in/maruti-suzuki-swift.zxi-manual-1197-82` opens one car, and up to three separated by `/` open a comparison. The first part is the country: in, us, uk, cn or jp. Scores and totals use the reader's own settings.
+
+## Ask CarQ
+
+A question box for India, and an "Explain in plain words" button on comparisons. Claude turns the question into filters and words the reasons. The app does the filtering, scores and sums.
+
+- The Claude API key can't go in this public page, so `worker/` holds a small Cloudflare Worker that keeps it. Setup is in `worker/README.md`.
+- `ASK` in `src/template.html` is the Worker's address. While it is empty, the box and the button stay hidden.
+- Text from Claude is dropped if it contains a number that is not in the figures it was given or in the question. Other mistakes are still possible, and the page says so.

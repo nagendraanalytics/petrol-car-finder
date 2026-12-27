@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "carq-ask",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }] },
+  "exports": { "Limiter": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": {
+    "ORIGIN": "https://nagendraanalytics.github.io",
+    "MODEL": "claude-haiku-5-5",
+    "PER_PERSON": "40",
+    "PER_DAY": "600"
+  },
+  // ANTHROPIC_API_KEY is a secret. Add it in the Cloudflare dashboard, never here.
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
