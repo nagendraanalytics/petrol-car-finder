@@ -244,7 +244,7 @@ const PRE={Balanced:[30,25,20,10,15],Family:[40,15,15,5,25],City:[25,35,30,5,5],
 const F=D.feat,GN={'Torque converter':'Automatic (torque converter)',AMT:'Automatic (AMT)',CVT:'Automatic (CVT)',DCT:'Automatic (DCT)',iMT:'Clutchless manual (iMT)',Manual:'Manual'};
 const base=()=>({budget:15,gear:'any',w:[...PRE.Balanced],must:0,body:'',seats:0,stars:0,q:'',cur:0,kmm:1000,ppl:111.68,sort:'score',cover:'zero',reg:'ka',basis:'ex',cmp:[],open:null,ctry:'in',us:{w:[40,30,30],gal:4.152,tax:0,ins:1,star:0,aw:0,cmp:[]},jp:{w:[40,30,30],gal:175,tax:0,ins:1,star:0,aw:0,cmp:[]},uk:{w:[40,30,30],gal:148.3,tax:0,ins:1,star:0,aw:0,cmp:[]},cn:{w:[40,30,30],gal:7.86,tax:0,ins:1,star:0,aw:0,cmp:[]},view:'cars',bs:'score',bw:'Balanced',br:25});
 const ASK='https://petrol-car-finder.nagendra-analytics.workers.dev';
-let S=base();
+let READY=false;let S=base();
 const KEY='petrol-finder-1',okState=o=>o&&typeof o==='object'&&Array.isArray(o.w)&&o.w.length===5;
 const cl=x=>Math.max(0,Math.min(100,x)),bits=m=>{let n=0;while(m){n+=m&1;m>>=1}return n};
 const auto=g=>g!=='Manual'&&g!=='iMT',FX=D.world.fx.in,usd=(x,k=10)=>'$'+(Math.round(x/k)*k).toLocaleString('en-US'),rup=x=>x>=1e7?'₹'+(x/1e7).toFixed(2)+' crore':'₹'+(x/1e5).toFixed(x<1e6?2:1)+' lakh',rs=p=>usd(p*1e5/FX);
@@ -443,7 +443,7 @@ for(const[k,f]of[['uIns','ins'],['uStar','star'],['uAw','aw']])$(k).onchange=e=>
 const utap=e=>{const b=e.target.closest('[data-uo],[data-uc]');if(!b)return;if(b.dataset.uo)return udetail(b.dataset.uo);const n=b.dataset.uc,u=Z();if(u.cmp.includes(n))u.cmp=u.cmp.filter(x=>x!==n);else if(u.cmp.length<3)u.cmp.push(n);else{$('trayT').textContent='Three is the limit';return}usa();[...document.querySelectorAll('[data-uc]')].find(x=>x.dataset.uc===n)?.focus()};
 $('ul').onclick=utap;$('uul').onclick=utap;
 const wgo=()=>{shown=40;wctl();fin()?usa():world()};
-const go=()=>{const w=S.ctry!=='in',br=S.view==='brands';$('ask').hidden=!ASK||w||br;$('ctry').value=S.ctry;document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));$('brands').hidden=!br;if(br){$('topIn').hidden=$('topW').hidden=$('world').hidden=$('tray').hidden=true;document.querySelector('main').hidden=true;return brands()}$('topIn').hidden=w;$('topW').hidden=!w;document.querySelector('main').hidden=w;$('world').hidden=!w;if(w){$('tray').hidden=true;wgo()}else{ctl();list()}};
+const go=()=>{const w=S.ctry!=='in',br=S.view==='brands';$('ask').hidden=!READY||w||br;$('ctry').value=S.ctry;document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));$('brands').hidden=!br;if(br){$('topIn').hidden=$('topW').hidden=$('world').hidden=$('tray').hidden=true;document.querySelector('main').hidden=true;return brands()}$('topIn').hidden=w;$('topW').hidden=!w;document.querySelector('main').hidden=w;$('world').hidden=!w;if(w){$('tray').hidden=true;wgo()}else{ctl();list()}};
 $('ctry').onchange=e=>{S.ctry=e.target.value;W.s=fin()?'score':W.s;go()};$('wMax').oninput=e=>{W.m=+e.target.value;wgo()};$('wFuel').onclick=e=>{const f=e.target.dataset.f;if(f){W.f=+f;wgo()}};
 $('wq').oninput=e=>{W.q=e.target.value;wgo()};$('wType').onchange=e=>{W.t=e.target.value;wgo()};$('wSort').onchange=e=>{W.s=e.target.value;wgo()};$('wReset').onclick=()=>{W=wbase();if(fin()){const o=Z();S[S.ctry]={...base()[S.ctry],cmp:o.cmp,gal:o.gal,tax:o.tax,ins:o.ins}}wgo()};$('wMore').onclick=()=>{shown+=60;fin()?usa():world()};
 $('wCred').innerHTML=[...Object.entries(PH),...Object.entries(PJ).filter(([n,p])=>p[0]!==(PH[n]||[])[0]),...Object.entries(PU).filter(([n,p])=>p[0]!==(PH[n]||[])[0]&&p[0]!==(PJ[n]||[])[0]),...Object.entries(PC).filter(([n,p])=>![PH,PJ,PU].some(q=>(q[n]||[])[0]===p[0]))].sort((a,b)=>a[0]<b[0]?-1:1).map(([n,p])=>`<p><b>${esc(n)}.</b> <a href="https://commons.wikimedia.org/wiki/File:${p[0].slice(5)}" target="_blank" rel="noopener">${esc(p[2])}</a>, <a href="${lic(p[3])}" target="_blank" rel="noopener">${p[3]}</a>.</p>`).join('');
@@ -541,10 +541,12 @@ async function ask(q){const me=++ALAST,out=$('aOut'),b=$('aB'),say=x=>{if(me===A
   draw(null,1);let x=null;try{x=await post('/explain',{q,cars:fx})}catch{}draw(x)
  }catch(e){say(`<p>${AERR[e.message]||'The answer service is not responding. The filters below still work.'}</p>`)}finally{if(me===ALAST){b.disabled=false;b.textContent='Ask'}}}
 let ASETS=null;
+// the box and button appear only when the server answers that it has a key
+if(ASK)fetch(ASK+'/').then(r=>r.json()).then(x=>{READY=x.key===true;go()}).catch(()=>{});
 $('aF').onsubmit=e=>{e.preventDefault();const q=$('aQ').value.trim();if(q)ask(q)};
 $('aOut').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ao)detail(+b.dataset.ao);else if(b.dataset.ac){S.cmp=b.dataset.ac.split(',').map(Number);go();compare()}else if(b.dataset.al&&ASETS){S={...S,cur:0,q:'',...ASETS};go();document.querySelector('main').scrollIntoView()}};
 // "Explain in plain words" on an India comparison
-function explain(ids){if(!ASK)return;const d=document.createElement('div');d.className='xpl abtn';d.innerHTML='<button type="button">Explain in plain words</button>';$('dB').prepend(d);
+function explain(ids){if(!READY)return;const d=document.createElement('div');d.className='xpl abtn';d.innerHTML='<button type="button">Explain in plain words</button>';$('dB').prepend(d);
  d.firstChild.onclick=async e=>{e.target.disabled=true;e.target.textContent='Writing';let h;try{const x=await post('/explain',{q:'Compare these cars. Which kind of buyer does each one suit?',cars:ids.map(cfact)});h=(x.summary?`<p class="asum">${esc(x.summary)}</p>`:'')+ids.map((i,k)=>x.why[k]?`<p><b>${esc(D.cars[D.vars[i][CAR]].n)}.</b> ${esc(x.why[k])}</p>`:'').join('')+(x.watch?`<p><b>Check first:</b> ${esc(x.watch)}</p>`:'')+'<p class="anote">Written by Claude, an AI model, from the figures below. It can make mistakes.</p>'}catch(er){h=`<p>${AERR[er.message]||'The answer service is not responding. The figures below still work.'}</p>`}d.className='xpl';d.innerHTML=h}}
 function show(){shbar();const d=$('dlg');if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.style.overflow='hidden'}
 $('dlg').addEventListener('close',()=>{S.open=null;document.documentElement.style.overflow=''});
