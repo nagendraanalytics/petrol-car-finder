@@ -82,3 +82,16 @@ The LICENSE file covers the code only. The data has its own terms:
 - Figures are the share of the first on-road price kept after 1 to 5 years. They are a dealer's selling prices, so an owner gets less.
 - Where no 5-year-old cars were counted, the app takes off the average drop of the other cars and marks it as an estimate.
 - Brand score: average 3-year figure of the brand's petrol cars, with 55% scored as 0 and 75% as 100. Service and resale share the same part of the brand score equally.
+
+## India road tax
+
+One rate on the whole ex-showroom price, petrol cars in a person's own name, checked December 2026:
+
+| State | Rates | Extra |
+|---|---|---|
+| Karnataka | 13% to 5 lakh, 14% to 10, 17% to 20, 18% above | 11% cess on the tax, Rs 1,000 |
+| Delhi | 4% to 6 lakh, 7% to 10, 10% above | parking charge Rs 2,000 or 4,000 |
+| Maharashtra | 11% to 10 lakh, 12% to 20, 13% above | 2% cess on the tax |
+| Tamil Nadu | 12% to 5 lakh, 13% to 10, 18% to 20, 20% above | Rs 2,250 road safety tax |
+
+All add about Rs 1,500 for registration, number plate and FASTag. Rates are in `ROAD` in `src/template.html`.
