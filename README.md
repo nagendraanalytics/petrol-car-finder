@@ -99,3 +99,7 @@ All add about Rs 1,500 for registration, number plate and FASTag. Rates are in `
 ## Logo
 
 The Q is a speedometer with the needle as its tail. The files are in `icons/`; `icons/make_icons.py` draws them (needs Playwright).
+
+## Share links
+
+`#in/maruti-suzuki-swift.zxi-manual-1197-82` opens one car, and up to three separated by `/` open a comparison. The first part is the country: in, us, uk, cn or jp. Scores and totals use the reader's own settings.
