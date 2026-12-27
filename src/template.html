@@ -26,7 +26,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--mark);displ
 <body>
 <style>
 header{background:var(--petrol);color:#fff;padding:22px max(16px,calc((100% - 1200px)/2)) 18px}
-header h1{font-size:clamp(32px,5vw,44px)}header .logo{display:flex;align-items:center;gap:.04em}header .logo svg{height:.86em;width:auto;transform:translateY(.05em)}header .tag{margin:2px 0 14px;font-size:16px}
+header h1{font-size:clamp(32px,5vw,44px)}header .logo a{display:inline-flex;align-items:center;gap:.04em;color:#fff;text-decoration:none;min-height:44px}header .logo a:focus-visible{outline-color:#fff}header .logo svg{height:.86em;width:auto;transform:translateY(.05em)}header .tag{margin:2px 0 14px;font-size:16px}
 .top{display:grid;gap:14px 32px;margin-top:14px}
 .top label,.top legend{font-weight:600;padding:0}
 .top output{font:700 26px/1 "Saira Semi Condensed",sans-serif;float:right}
@@ -49,7 +49,7 @@ header h1{font-size:34px}header .tag{margin:0;grid-column:1/-1;font-size:15px;ma
 .ctry{grid-column:1;display:block;max-width:none}.ctry select{width:100%;margin-top:4px}.seg.v2{grid-column:2}.top{grid-column:3;gap:0 28px;align-items:end}.top input[type=range]{height:46px;margin-top:4px}.top output{line-height:24px}}
 </style>
 <header>
-<h1 class="logo" aria-label="CarQ"><span aria-hidden="true">Car</span><svg viewBox="112 104 284 290" aria-hidden="true"><circle cx="256" cy="248" r="118" fill="none" stroke="#fff" stroke-width="44"/><path d="M256 248 366 366" stroke="#ffb547" stroke-width="42" stroke-linecap="round"/><circle cx="256" cy="248" r="30" fill="#ffb547"/></svg></h1><p class="tag">Find the petrol car that fits you</p>
+<h1 class="logo"><a href="./" id="home" aria-label="CarQ, back to the start"><span aria-hidden="true">Car</span><svg viewBox="112 104 284 290" aria-hidden="true"><circle cx="256" cy="248" r="118" fill="none" stroke="#fff" stroke-width="44"/><path d="M256 248 366 366" stroke="#ffb547" stroke-width="42" stroke-linecap="round"/><circle cx="256" cy="248" r="30" fill="#ffb547"/></svg></a></h1><p class="tag">Find the petrol car that fits you</p>
 <label class="ctry" for="ctry"><span class="ctxt">Country</span><select id="ctry"><option value="in">India</option><option value="us">USA</option><option value="uk">UK</option><option value="cn">China</option><option value="jp">Japan</option><option value="all">Global</option></select></label>
 <div class="seg v2" id="view" role="group" aria-label="What to show"><button type="button" data-v="cars">Cars</button><button type="button" data-v="brands">Best brands</button></div>
 <div class="top" id="topIn">
@@ -605,7 +605,7 @@ $('body').onchange=e=>{S.body=e.target.value;go()};$('seats').onchange=e=>{S.sea
 $('cur').onchange=e=>{S.cur=+e.target.value;go()};$('basis').onchange=e=>{S.basis=e.target.value;go()};$('reg').onchange=e=>{const r=ROAD[e.target.value];if(r&&Object.values(ROAD).some(x=>x.l===S.ppl))S.ppl=r.l;S.reg=e.target.value;go()};$('cover').onchange=e=>{S.cover=e.target.value;go()};$('sort').onchange=e=>{S.sort=e.target.value;go()};
 const num=(k,lo,hi)=>$(k).oninput=e=>{const x=parseFloat(e.target.value);if(x>=lo&&x<=hi){S[k]=x;go()}};num('kmm',0,20000);num('ppl',1,500);for(const k of['kmm','ppl'])$(k).onblur=()=>ctl();
 $('city').onchange=e=>{if(e.target.value){S.ppl=+e.target.value;go()}else $('ppl').focus()};
-$('reset').onclick=()=>{S={...base(),ctry:S.ctry,us:S.us,jp:S.jp,uk:S.uk,cn:S.cn,bs:S.bs,bw:S.bw,br:S.br,cmp:S.cmp,kmm:S.kmm,ppl:S.ppl,cover:S.cover,reg:S.reg,basis:S.basis};go()};
+$('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();S={...base(),kmm:S.kmm,ppl:S.ppl,cover:S.cover,reg:S.reg};W=wbase();ALAST++;ASETS=null;$('aQ').value='';$('aOut').innerHTML='';$('aB').disabled=false;$('aB').textContent='Ask';if(location.hash)history.replaceState(null,'',location.pathname+location.search);go();scrollTo(0,0)};$('reset').onclick=()=>{S={...base(),ctry:S.ctry,us:S.us,jp:S.jp,uk:S.uk,cn:S.cn,bs:S.bs,bw:S.bw,br:S.br,cmp:S.cmp,kmm:S.kmm,ppl:S.ppl,cover:S.cover,reg:S.reg,basis:S.basis};go()};
 const tap=e=>{const b=e.target.closest('[data-o],[data-c]');if(!b)return;if(b.dataset.o)return detail(+b.dataset.o);const i=+b.dataset.c;if(S.cmp.includes(i))S.cmp=S.cmp.filter(x=>x!==i);else if(S.cmp.length<3)S.cmp.push(i);else{$('trayT').textContent='Three is the limit';return}list();document.querySelector(`[data-c="${i}"]`)?.focus()};
 $('onF').onclick=e=>{const b=e.target.closest('[data-x]');if(b)useIn(onIn()[b.dataset.x][1])};$('onW').onclick=e=>{const b=e.target.closest('[data-x]');if(b)useW(onW()[b.dataset.x][1])};document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b)(S.ctry==='in'?useIn:useW)(FIX[b.dataset.fix][1])});$('list').onclick=tap;$('unlist').onclick=tap;$('cmp').onclick=()=>fin()?Z().cmp.length>1&&ucompare():S.cmp.length>1&&compare();$('clr').onclick=()=>{if(fin()){Z().cmp=[];usa()}else{S.cmp=[];list()}};
 $('cred').innerHTML=D.cars.filter(c=>c.ph).map(c=>`<p><b>${esc(c.n)}.</b> ${credit(c)}</p>`).join('');
