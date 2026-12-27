@@ -66,6 +66,12 @@ The LICENSE file covers the code only. The data has its own terms:
 - Country view: the average score of a brand's ranked cars. A brand needs at least two.
 - Global view: each car is compared only with ranked cars in its own country. The number is how many of 100 rivals the brand's average car beats. A brand needs at least four ranked cars in two or more countries.
 - Reliability is a brand's place in owner surveys, where 80 means it did better than 80 of 100 other brands in the survey. It makes up a quarter of the score by default. USA: average of J.D. Power 2026 (cars three years old) and Consumer Reports (December 2026). UK: What Car? (cars up to five years old). Japan: J.D. Power 2025 (new cars, first year or so only).
-- India has no recent survey we could trust, and China's survey publishes only its best brands, so reliability is not scored there. The Global view uses the USA, UK and Japan surveys.
+- India has no recent survey we could trust, and China's survey publishes only its best brands, so reliability is not scored there. India uses service reach instead. The Global view uses the USA, UK and Japan surveys.
 - The survey figures belong to their publishers. Check their terms before commercial use.
 - It does not cover service or resale value.
+
+## India service and warranty
+
+- Best brands for India uses service reach instead of reliability: three quarters is the number of service centres listed on ZigWheels (December 2026), one quarter is the standard petrol car warranty. The points per warranty length are our own.
+- The ZigWheels list may be incomplete, above all for Mahindra. Makers' own counts are shown in the brand details but not scored, because some include showrooms or mobile vans.
+- It measures reach, not service quality.
