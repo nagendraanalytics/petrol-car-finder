@@ -136,6 +136,8 @@ footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p
 #world{max-width:1000px;margin:auto;padding:0 16px 90px}
 .wf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:6px 0 16px}.wf label{font-size:14px;font-weight:600}.wf label:first-child{grid-column:1/-1}.wf input,.wf select{width:100%;margin-top:4px;font-weight:400}
 @media(min-width:760px){.wf{grid-template-columns:2fr 1fr 1fr}.wf label:first-child{grid-column:auto}}
+#wl .wp{display:block;border-radius:8px;overflow:hidden;background:var(--fill)}#wl .wp img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}#wl li.p{grid-template-columns:150px 1fr auto}#wl li.p .wp{grid-row:1/3}#wl li.p .wo{grid-column:2/-1}
+@media(max-width:480px){#wl li.p{grid-template-columns:112px 1fr auto;column-gap:10px}#wl li.p .wp{grid-row:1}#wl li.p .wo{grid-column:1/-1}#wl li.p h3{font-size:18px}}
 #wl li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;border-top:1px solid var(--line)}#wl h3{font-size:20px}#wl .pr small{font-weight:500}
 .wo{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:4px}.wo b{font-weight:700}.wo .i{color:var(--mark)}
 #wMore{width:100%;font-weight:600;margin-top:8px}
@@ -150,6 +152,8 @@ footer{padding:32px 0 0;color:var(--soft);font-size:14px;max-width:70ch}footer p
 <footer>
 <p>Prices are the lowest list price found for each model, before options and registration. Tax rules differ: US prices leave out sales tax and delivery, and UK, Japan and China prices include tax. The rupee figure is a straight currency conversion. A car imported to India costs far more, because of import duty.</p>
 <p id="wFx"></p>
+<p>Photos come from Wikimedia Commons, cropped to fit. Tap one to see its page. Only the best-known US cars have photos so far. Global also uses the India photos.</p>
+<details><summary>Photo credits</summary><div id="wCred"></div></details>
 <p>The same name can be a different version in each country. Crash results, mileage and 5-year costs are only worked out for India.</p>
 <p>Sources. USA: <a href="https://carfactsheet.com/2026/">Car Fact Sheet</a>, 2026 models. UK: <a href="https://www.autoexpress.co.uk/best/cheapest-cars">Auto Express</a> list prices, and <a href="https://www.carwow.co.uk/new-car-deals/new-year-car-deals">Carwow</a> dealer offers where marked. Japan: <a href="https://www.carquno.com/guides/suv-price-list">CARQUNO</a>, <a href="https://kakaku.com/kuruma/ranking/">Kakaku.com</a>, <a href="https://car-repo.jp/">car-repo.jp</a> and other Japanese car sites. China: <a href="https://github.com/swoiow/autohome">PyLab.me</a>, CC BY 4.0, from Autohome guide prices, adapted. India: <a href="https://variantwise.com/data">VariantWise</a>, CC BY 4.0, adapted.</p>
 </footer>
@@ -224,10 +228,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,open:null}))}c
 // photos are on Wikimedia Commons; cars without a free photo get a plain drawing of their body type
 const gen=c=>'img/'+c.b.toLowerCase().replace(/ /g,'-')+'.webp';
 const shot=(c,w,lazy)=>`<img src="${c.ph?`https://thumb.wikimedia.org/wikipedia/commons/thumb/${c.ph[0]}/${w}px-${c.ph[0].slice(5)}`:gen(c)}" data-g="${gen(c)}" width="${w}" height="${Math.round(w*5/8)}"${lazy?' loading="lazy"':''} decoding="async" alt="${c.ph?esc(c.n):'Generic '+esc(c.b)+' drawing'}">`;
-const lic=l=>l==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':'https://creativecommons.org/licenses/'+l.slice(3).toLowerCase().replace(/ /g,'/')+'/';
+const lic=l=>l==='Public domain'?'https://en.wikipedia.org/wiki/Public_domain':l==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':'https://creativecommons.org/licenses/'+l.slice(3).toLowerCase().replace(/ /g,'/')+'/';
 const pnote=c=>!c.ph?'Generic drawing':/^Older/.test(c.ph[4])?'Older version pictured':/^(Shown|South)/.test(c.ph[4])?'Similar version pictured':'';
 const credit=c=>c.ph?`Photo: <a href="https://commons.wikimedia.org/wiki/File:${c.ph[0].slice(5)}" target="_blank" rel="noopener">${esc(c.ph[2])}</a>, <a href="${lic(c.ph[3])}" target="_blank" rel="noopener">${c.ph[3]}</a>, cropped to fit.`:'';
-document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!m.dataset.g)return;if(m.src.includes('/960px-')){m.src=m.src.replace('/960px-','/500px-');return}{const f=m.closest('.big');if(f)f.querySelector('figcaption').textContent='The photo did not load. This is a generic drawing, not its real shape.';m.src=m.dataset.g;m.alt='Generic drawing. The photo did not load';delete m.dataset.g}},true);
+document.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&m.closest('.wp')){const l=m.closest('li');m.parentNode.remove();l.classList.remove('p');return}if(m.tagName!=='IMG'||!m.dataset.g)return;if(m.src.includes('/960px-')){m.src=m.src.replace('/960px-','/500px-');return}{const f=m.closest('.big');if(f)f.querySelector('figcaption').textContent='The photo did not load. This is a generic drawing, not its real shape.';m.src=m.dataset.g;m.alt='Generic drawing. The photo did not load';delete m.dataset.g}},true);
 function list(){
  const [r,u]=pick(),n=r.length+u.length;
  $('count').textContent=n?(r.length?r.length+(r.length===1?' car ranked':' cars ranked'):'No ranked cars'):'No cars fit';
@@ -248,6 +252,11 @@ function ctl(){
 const CN=['India','USA','UK','China','Japan'],CI=['in','us','uk','cn','jp'],CS=['₹','$','£','CN¥','JP¥'],TY={S:'SUV',H:'Sedan or hatchback',K:'Kei car',M:'MPV or van',T:'Pickup',W:'Estate',C:'Coupe or convertible'};
 const STEP=[10,15,20,25,30,40,50,60,80,100,150,250,0],wbase=()=>({q:'',t:'',f:1,m:12,s:'low'});let W=wbase(),shown=40;
 const G=new Map;D.world.rows.forEach(r=>{const k=(r[1]+r[2]).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');if(!G.has(k))G.set(k,[]);G.get(k).push({r,u:r[5]/D.world.fx[CI[r[0]]]})});
+// photos: by USA model name, plus the India photos for cars that are sold in India. Row: file, 1 if older, author, licence
+const PH=D.world.ph,ip=new Map(D.cars.filter(c=>c.ph).map(c=>[c.n,[c.ph[0],/^(Older|Shown|South)/.test(c.ph[4])?1:0,c.ph[2],c.ph[3]]]));
+function wpic(g,ci){const n=i=>{const x=g.find(y=>y.r[0]===i);return x&&x.r[1]+' '+x.r[2]};let p=ci!==1&&ci!==-1?null:PH[n(1)],w='USA';if(!p&&ci===-1){p=ip.get(n(0));w='India'}return p&&{p,w}}
+const wimg=(o,name)=>`<a class="wp" href="https://commons.wikimedia.org/wiki/File:${o.p[0].slice(5)}" target="_blank" rel="noopener" title="Photo: ${esc(o.p[2])}, ${esc(o.p[3])}"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/${o.p[0]}/330px-${o.p[0].slice(5)}" width="330" height="206" loading="lazy" decoding="async" alt="${esc(name)}"></a>`;
+const wcap=(o,all)=>o?(o.p[1]?'<br>Older version pictured':all&&o.w==='USA'?'<br>USA version pictured':''):'';
 const fu=f=>[f&1&&'petrol or hybrid',f&2&&'electric',f&4&&'diesel'].filter(Boolean).join(', '),local=r=>r[0]?CS[r[0]]+r[5].toLocaleString('en-US'):rup(r[5]);
 const usdx=x=>usd(x.u,x.r[0]===1?1:10),from=x=>`${CN[x.r[0]]} <b>${usdx(x)}</b>`;
 function world(){const all=S.ctry==='all',ci=CI.indexOf(S.ctry),max=STEP[W.m]*1000||1e12,q=W.q.toLowerCase().trim(),out=[];let seen=0;
@@ -257,13 +266,14 @@ function world(){const all=S.ctry==='all',ci=CI.indexOf(S.ctry),max=STEP[W.m]*10
  out.sort(W.s==='name'?(a,b)=>(a.x.r[1]+a.x.r[2]).localeCompare(b.x.r[1]+b.x.r[2]):(a,b)=>(W.s==='high'?-1:1)*(a.x.u-b.x.u));
  $('wCount').textContent=out.length.toLocaleString('en-US')+(out.length===1?' car ':' cars ')+(all?'worldwide':'in '+(ci===1||ci===2?'the ':'')+CN[ci]);
  $('wNote').innerHTML=`<small>${{us:'2026 model prices. Many 2027 prices are already out and can be a little higher.',uk:'Popular models, not every car on sale. Prices marked as offers are dealer deals, so the list price is higher.',cn:'Maker guide prices from the 2024 and 2025 model years. Check before you rely on them.',jp:'Most Japanese brands’ main models, not every car on sale. Few imported brands are included.',all:'Each car shows its lowest price first, then its price in every country we have.'}[S.ctry]}</small>`;
- $('wl').innerHTML=out.slice(0,shown).map(({x,g})=>{const r=x.r,o=g.filter(y=>y!==x).sort((a,b)=>a.r[0]-b.r[0]);return `<li><div><h3>${esc(r[1])} ${esc(r[2])}</h3><small>${r[8]?esc(r[8])+'. ':''}${TY[r[3]]}, ${fu(r[4])}${r[0]===3?'. '+r[7]+' price':''}${r[7]==='O'?'. Dealer offer':''}</small></div><div class="pr">${usdx(x)}<br><small>${rup(x.u*FX)}${r[0]>1?'<br>'+local(r):''}</small></div>${all||o.length?`<div class="wo">${all?`<span>${o.some(y=>y.r[0]!==r[0])?'Cheapest':'Price'} in ${CN[r[0]]}</span>`:''}${o.map(y=>`<span${y.r[0]?'':' class="i"'}>${from(y)}${y.r[0]?'':' ('+rup(y.r[5])+')'}</span>`).join('')}</div>`:''}</li>`}).join('')||'<li>No cars fit. Raise the price or choose another fuel.</li>';
+ $('wl').innerHTML=out.slice(0,shown).map(({x,g})=>{const r=x.r,o=g.filter(y=>y!==x).sort((a,b)=>a.r[0]-b.r[0]);const o2=wpic(g,all?-1:ci);return `<li${o2?' class="p"':''}>${o2?wimg(o2,r[1]+' '+r[2]):''}<div><h3>${esc(r[1])} ${esc(r[2])}</h3><small>${r[8]?esc(r[8])+'. ':''}${TY[r[3]]}, ${fu(r[4])}${r[0]===3?'. '+r[7]+' price':''}${r[7]==='O'?'. Dealer offer':''}${wcap(o2,all&&g.some(y=>y.r[0]!==1))}</small></div><div class="pr">${usdx(x)}<br><small>${rup(x.u*FX)}${r[0]>1?'<br>'+local(r):''}</small></div>${all||o.length?`<div class="wo">${all?`<span>${o.some(y=>y.r[0]!==r[0])?'Cheapest':'Price'} in ${CN[r[0]]}</span>`:''}${o.map(y=>`<span${y.r[0]?'':' class="i"'}>${from(y)}${y.r[0]?'':' ('+rup(y.r[5])+')'}</span>`).join('')}</div>`:''}</li>`}).join('')||'<li>No cars fit. Raise the price or choose another fuel.</li>';
  $('wMore').hidden=out.length<=shown;$('wMore').textContent=`Show more (${(out.length-shown).toLocaleString('en-US')} left)`;save()}
 function wctl(){$('wMax').value=W.m;const t=STEP[W.m]?'$'+STEP[W.m]+',000':'Any price';$('wMaxO').textContent=t;$('wMax').setAttribute('aria-valuetext',t);document.querySelectorAll('#wFuel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===W.f));$('wType').value=W.t;$('wSort').value=W.s;if(document.activeElement!==$('wq'))$('wq').value=W.q}
 const wgo=()=>{shown=40;wctl();world()};
 const go=()=>{const w=S.ctry!=='in';$('ctry').value=S.ctry;$('topIn').hidden=w;$('topW').hidden=!w;document.querySelector('main').hidden=w;$('world').hidden=!w;if(w){$('tray').hidden=true;wgo()}else{ctl();list()}};
 $('ctry').onchange=e=>{S.ctry=e.target.value;go()};$('wMax').oninput=e=>{W.m=+e.target.value;wgo()};$('wFuel').onclick=e=>{const f=e.target.dataset.f;if(f){W.f=+f;wgo()}};
 $('wq').oninput=e=>{W.q=e.target.value;wgo()};$('wType').onchange=e=>{W.t=e.target.value;wgo()};$('wSort').onchange=e=>{W.s=e.target.value;wgo()};$('wReset').onclick=()=>{W=wbase();wgo()};$('wMore').onclick=()=>{shown+=60;world()};
+$('wCred').innerHTML=Object.entries(PH).sort().map(([n,p])=>`<p><b>${esc(n)}.</b> <a href="https://commons.wikimedia.org/wiki/File:${p[0].slice(5)}" target="_blank" rel="noopener">${esc(p[2])}</a>, <a href="${lic(p[3])}" target="_blank" rel="noopener">${p[3]}</a>.</p>`).join('');
 $('wFx').textContent=`Exchange rates, ${D.world.date}: $1 is ₹${FX}, £${D.world.fx.uk.toFixed(3)}, ${D.world.fx.cn.toFixed(2)} yuan and ${D.world.fx.jp} yen.`;
 // top view of the cabin; front of the car is on the left
 function cabin(v){const c=D.cars[v[CAR]],has=k=>v[MASK]>>F.findIndex(f=>f[0]===k)&1,rows=c.s>=6?3:2,W=520;
